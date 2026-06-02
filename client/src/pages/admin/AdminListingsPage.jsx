@@ -1,0 +1,173 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { TrendingUp, EyeOff, Trash2, ExternalLink } from 'lucide-react'
+import { adminService } from '../../services/admin.service'
+import { formatDate, formatPrice } from '../../utils/helpers'
+import LoadingSpinner from '../../components/shared/LoadingSpinner'
+import Alert from '../../components/shared/Alert'
+import Button from '../../components/ui/Button'
+
+export default function AdminListingsPage() {
+  const [listings, setListings] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [actionLoading, setActionLoading] = useState(null)
+
+  useEffect(() => { fetchListings() }, [])
+
+  async function fetchListings() {
+    try {
+      const { listings } = await adminService.getListings()
+      setListings(listings)
+    } catch {
+      setError('Inserate konnten nicht geladen werden.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function toggleStatus(listing) {
+    const newStatus = listing.status === 'active' ? 'inactive' : 'active'
+    setActionLoading(listing.id + '-status')
+    try {
+      await adminService.updateListing(listing.id, { status: newStatus })
+      setListings(ls => ls.map(l => l.id === listing.id ? { ...l, status: newStatus } : l))
+    } catch {
+      setError('Aktion fehlgeschlagen.')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  async function deleteListing(listing) {
+    if (!confirm(`Inserat "${listing.title}" wirklich löschen?`)) return
+    setActionLoading(listing.id + '-delete')
+    try {
+      await adminService.updateListing(listing.id, { status: 'deleted' })
+      setListings(ls => ls.filter(l => l.id !== listing.id))
+    } catch {
+      setError('Aktion fehlgeschlagen.')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  async function togglePromote(listing) {
+    const isCurrentlyPromoted = listing.isPromoted
+    setActionLoading(listing.id + '-promote')
+    try {
+      if (isCurrentlyPromoted) {
+        await adminService.updateListing(listing.id, { isPromoted: false, promotedUntil: null })
+        setListings(ls => ls.map(l => l.id === listing.id ? { ...l, isPromoted: false, promotedUntil: null } : l))
+      } else {
+        const promotedUntil = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+        await adminService.promoteListing(listing.id, { promotedUntil, promotionType: 'manual' })
+        setListings(ls => ls.map(l => l.id === listing.id ? { ...l, isPromoted: true, promotedUntil } : l))
+      }
+    } catch {
+      setError('Aktion fehlgeschlagen.')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  if (loading) return <LoadingSpinner />
+
+  return (
+    <div className="space-y-4">
+      <h2 className="text-xl font-bold text-gray-900">Inserate ({listings.length})</h2>
+
+      {error && <Alert type="error" message={error} dismissible />}
+
+      <div className="card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-100 text-left">
+                <th className="px-4 py-3 font-medium text-gray-600">Titel</th>
+                <th className="px-4 py-3 font-medium text-gray-600">Typ</th>
+                <th className="px-4 py-3 font-medium text-gray-600">Preis</th>
+                <th className="px-4 py-3 font-medium text-gray-600">Status</th>
+                <th className="px-4 py-3 font-medium text-gray-600">Erstellt</th>
+                <th className="px-4 py-3 font-medium text-gray-600">Aktionen</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {listings.map(listing => (
+                <tr key={listing.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <p className="font-medium text-gray-900 truncate max-w-[180px]">{listing.title}</p>
+                      {listing.isPromoted && (
+                        <span className="badge-promoted inline-flex items-center gap-0.5 flex-shrink-0">
+                          <TrendingUp className="h-3 w-3" />
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-400">{listing.location}</p>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={listing.type === 'service' ? 'badge-service' : 'badge-rental'}>
+                      {listing.type === 'service' ? 'Service' : 'Miete'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-gray-600">{formatPrice(listing.price, listing.priceType)}</td>
+                  <td className="px-4 py-3">
+                    <span className={`badge border ${
+                      listing.status === 'active' ? 'bg-green-50 text-green-700 border-green-200' :
+                      listing.status === 'deleted' ? 'bg-red-50 text-red-700 border-red-200' :
+                      'bg-gray-100 text-gray-600 border-gray-200'
+                    }`}>
+                      {listing.status === 'active' ? 'Aktiv' : listing.status === 'deleted' ? 'Gelöscht' : 'Inaktiv'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-gray-500">{formatDate(listing.createdAt)}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-1.5">
+                      <Link to={`/listings/${listing.id}`} className="btn-ghost p-1.5" title="Vorschau">
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </Link>
+                      <Button
+                        variant={listing.isPromoted ? 'secondary' : 'ghost'}
+                        size="sm"
+                        onClick={() => togglePromote(listing)}
+                        loading={actionLoading === listing.id + '-promote'}
+                        title={listing.isPromoted ? 'Boost entfernen' : '7 Tage boosten'}
+                        className={listing.isPromoted ? 'text-amber-600 border-amber-300' : ''}
+                      >
+                        <TrendingUp className="h-3.5 w-3.5" />
+                      </Button>
+                      {listing.status !== 'deleted' && (
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleStatus(listing)}
+                            loading={actionLoading === listing.id + '-status'}
+                            title={listing.status === 'active' ? 'Deaktivieren' : 'Aktivieren'}
+                          >
+                            <EyeOff className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-red-500 hover:bg-red-50"
+                            onClick={() => deleteListing(listing)}
+                            loading={actionLoading === listing.id + '-delete'}
+                            title="Löschen"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  )
+}

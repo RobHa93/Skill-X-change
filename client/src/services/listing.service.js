@@ -1,0 +1,38 @@
+import api from './api'
+
+export const listingService = {
+  async getListings(params = {}) {
+    const res = await api.get('/listings', { params })
+    return res.data
+  },
+
+  async getListing(id) {
+    const res = await api.get(`/listings/${id}`)
+    return res.data
+  },
+
+  async createListing(data) {
+    const res = await api.post('/listings', data)
+    return res.data
+  },
+
+  async updateListing(id, data) {
+    const res = await api.patch(`/listings/${id}`, data)
+    return res.data
+  },
+
+  async deleteListing(id) {
+    const res = await api.delete(`/listings/${id}`)
+    return res.data
+  },
+
+  async getMyListings() {
+    const res = await api.get('/users/me/listings')
+    return res.data
+  },
+
+  async sendContact(listingId, data) {
+    const res = await api.post(`/listings/${listingId}/contact`, data)
+    return res.data
+  },
+}

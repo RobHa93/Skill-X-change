@@ -1,0 +1,264 @@
+import { useState, useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, Save } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { listingService } from '../../services/listing.service'
+import { LISTING_CATEGORIES, PRICE_TYPES, getErrorMessage } from '../../utils/helpers'
+import Alert from '../../components/shared/Alert'
+import Button from '../../components/ui/Button'
+import Input from '../../components/ui/Input'
+import Select from '../../components/ui/Select'
+import Textarea from '../../components/ui/Textarea'
+import LoadingSpinner from '../../components/shared/LoadingSpinner'
+
+const TYPE_OPTIONS = [
+  { value: 'service', label: 'Dienstleistung' },
+  { value: 'rental', label: 'Vermietung' },
+]
+
+const emptyForm = {
+  title: '', description: '', type: 'service',
+  category: '', subCategory: '',
+  price: '', priceType: 'hourly',
+  location: '', contactEmail: '', contactPhone: '',
+  status: 'active',
+}
+
+export default function ListingFormPage() {
+  const { id } = useParams()
+  const isEdit = Boolean(id)
+  const navigate = useNavigate()
+
+  const [form, setForm] = useState(emptyForm)
+  const [loading, setLoading] = useState(false)
+  const [fetchLoading, setFetchLoading] = useState(isEdit)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
+
+  useEffect(() => {
+    if (!isEdit) return
+    listingService.getListing(id)
+      .then(({ listing }) => {
+        setForm({
+          title: listing.title || '',
+          description: listing.description || '',
+          type: listing.type || 'service',
+          category: listing.category || '',
+          subCategory: listing.subCategory || '',
+          price: listing.price ?? '',
+          priceType: listing.priceType || 'hourly',
+          location: listing.location || '',
+          contactEmail: listing.contactEmail || '',
+          contactPhone: listing.contactPhone || '',
+          status: listing.status || 'active',
+        })
+      })
+      .catch(() => setError('Inserat konnte nicht geladen werden.'))
+      .finally(() => setFetchLoading(false))
+  }, [id, isEdit])
+
+  function handleChange(e) {
+    const { name, value } = e.target
+    setForm(f => {
+      const updated = { ...f, [name]: value }
+      // Reset category when type changes
+      if (name === 'type') updated.category = ''
+      return updated
+    })
+    setFieldErrors(fe => ({ ...fe, [name]: '' }))
+  }
+
+  function validate() {
+    const errors = {}
+    if (!form.title.trim()) errors.title = 'Titel erforderlich'
+    if (!form.description.trim()) errors.description = 'Beschreibung erforderlich'
+    if (!form.category) errors.category = 'Kategorie erforderlich'
+    if (!form.location.trim()) errors.location = 'Standort erforderlich'
+    if (!form.contactEmail) errors.contactEmail = 'Kontakt-E-Mail erforderlich'
+    if (form.price && isNaN(Number(form.price))) errors.price = 'Ungültiger Preis'
+    return errors
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError('')
+    setSuccess('')
+    const errors = validate()
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors)
+      return
+    }
+
+    setLoading(true)
+    try {
+      const data = { ...form, price: form.price ? Number(form.price) : null }
+      if (isEdit) {
+        await listingService.updateListing(id, data)
+        setSuccess('Inserat erfolgreich aktualisiert.')
+      } else {
+        await listingService.createListing(data)
+        navigate('/dashboard/listings')
+      }
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const categoryOptions = LISTING_CATEGORIES[form.type] || []
+  const priceTypeOptions = PRICE_TYPES[form.type] || []
+
+  if (fetchLoading) return <LoadingSpinner />
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <Link to="/dashboard/listings" className="btn-ghost p-2">
+          <ArrowLeft className="h-5 w-5" />
+        </Link>
+        <h1 className="text-2xl font-bold text-gray-900">
+          {isEdit ? 'Inserat bearbeiten' : 'Neues Inserat erstellen'}
+        </h1>
+      </div>
+
+      {error && <Alert type="error" message={error} dismissible />}
+      {success && <Alert type="success" message={success} dismissible />}
+
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="space-y-6">
+          {/* Basic info */}
+          <div className="card p-6 space-y-5">
+            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Grundinformationen</h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Select
+                label="Typ"
+                name="type"
+                value={form.type}
+                onChange={handleChange}
+                options={TYPE_OPTIONS}
+              />
+              <Select
+                label="Kategorie"
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                options={categoryOptions}
+                placeholder="Kategorie wählen…"
+                error={fieldErrors.category}
+              />
+            </div>
+
+            <Input
+              label="Titel"
+              name="title"
+              value={form.title}
+              onChange={handleChange}
+              error={fieldErrors.title}
+              placeholder="z. B. Elektroinstallation, Rasenmäher zur Miete…"
+              maxLength={100}
+            />
+
+            <Textarea
+              label="Beschreibung"
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              error={fieldErrors.description}
+              placeholder="Beschreibe dein Angebot, deine Erfahrung, Verfügbarkeit…"
+              rows={5}
+              maxLength={2000}
+            />
+          </div>
+
+          {/* Price & Location */}
+          <div className="card p-6 space-y-5">
+            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Preis & Standort</h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                label="Preis (CHF)"
+                type="number"
+                name="price"
+                value={form.price}
+                onChange={handleChange}
+                error={fieldErrors.price}
+                placeholder="z. B. 50"
+                min="0"
+                hint="Leer lassen für 'Nach Absprache'"
+              />
+              <Select
+                label="Preistyp"
+                name="priceType"
+                value={form.priceType}
+                onChange={handleChange}
+                options={priceTypeOptions}
+              />
+            </div>
+
+            <Input
+              label="Standort / Region"
+              name="location"
+              value={form.location}
+              onChange={handleChange}
+              error={fieldErrors.location}
+              placeholder="z. B. Zürich, Winterthur…"
+            />
+          </div>
+
+          {/* Contact */}
+          <div className="card p-6 space-y-5">
+            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Kontaktangaben</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                label="Kontakt-E-Mail"
+                type="email"
+                name="contactEmail"
+                value={form.contactEmail}
+                onChange={handleChange}
+                error={fieldErrors.contactEmail}
+                placeholder="angebot@email.ch"
+              />
+              <Input
+                label="Telefon (optional)"
+                type="tel"
+                name="contactPhone"
+                value={form.contactPhone}
+                onChange={handleChange}
+                placeholder="+41 79 123 45 67"
+              />
+            </div>
+          </div>
+
+          {/* Status (edit only) */}
+          {isEdit && (
+            <div className="card p-6">
+              <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3 mb-4">Status</h2>
+              <Select
+                label="Inseratsstatus"
+                name="status"
+                value={form.status}
+                onChange={handleChange}
+                options={[
+                  { value: 'active', label: 'Aktiv – öffentlich sichtbar' },
+                  { value: 'inactive', label: 'Inaktiv – nicht sichtbar' },
+                ]}
+              />
+            </div>
+          )}
+
+          {/* Submit */}
+          <div className="flex gap-3 justify-end">
+            <Link to="/dashboard/listings" className="btn-secondary">Abbrechen</Link>
+            <Button type="submit" loading={loading} className="gap-2">
+              <Save className="h-4 w-4" />
+              {isEdit ? 'Änderungen speichern' : 'Inserat erstellen'}
+            </Button>
+          </div>
+        </div>
+      </form>
+    </div>
+  )
+}

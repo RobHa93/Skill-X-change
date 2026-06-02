@@ -1,0 +1,112 @@
+import { useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Menu, X, Zap, LogOut, User, LayoutDashboard, Shield } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
+import Logo from '../../assets/icons/skillXchange_icon.svg'
+
+export default function Navbar() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  function handleLogout() {
+    logout()
+    navigate('/')
+    setMenuOpen(false)
+  }
+
+  const navLinkClass = ({ isActive }) =>
+    `text-sm font-medium transition-colors ${isActive ? 'text-primary-600' : 'text-gray-600 hover:text-gray-900'}`
+
+  return (
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-2 font-bold text-xl text-primary-600">
+           <img src={Logo} alt="skillXchange Logo" className="h-6 w-6" />
+            <span>skillXchange</span>
+          </Link>
+
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center gap-6">
+            <NavLink to="/listings" className={navLinkClass}>Inserate</NavLink>
+            {user ? (
+              <>
+                <NavLink to="/dashboard" className={navLinkClass}>Dashboard</NavLink>
+                {user.userType === 'admin' && (
+                  <NavLink to="/admin" className={navLinkClass}>
+                    <span className="flex items-center gap-1">
+                      <Shield className="h-4 w-4" />Admin
+                    </span>
+                  </NavLink>
+                )}
+                <div className="flex items-center gap-2 ml-2">
+                  <span className="text-sm text-gray-500">{user.firstName}</span>
+                  <button
+                    onClick={handleLogout}
+                    className="text-sm text-red-700 py-1.5 px-3 flex items-center gap-1.5"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Logout
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center gap-2 ml-2">
+                <Link to="/login" className="btn-secondary text-sm py-1.5 px-4">Einloggen</Link>
+                <Link to="/register" className="btn-primary text-sm py-1.5 px-4">Registrieren</Link>
+              </div>
+            )}
+          </nav>
+
+          {/* Mobile menu button */}
+          <button
+            className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100"
+            onClick={() => setMenuOpen(o => !o)}
+            aria-label="Menü öffnen"
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      {menuOpen && (
+        <div className="md:hidden border-t border-gray-100 bg-white">
+          <div className="px-4 py-3 space-y-1">
+            <Link to="/listings" className="block py-2.5 text-sm font-medium text-gray-700 hover:text-primary-600" onClick={() => setMenuOpen(false)}>
+              Inserate
+            </Link>
+            {user ? (
+              <>
+                <Link to="/dashboard" className="flex items-center gap-2 py-2.5 text-sm font-medium text-gray-700 hover:text-primary-600" onClick={() => setMenuOpen(false)}>
+                  <LayoutDashboard className="h-4 w-4" />Dashboard
+                </Link>
+                {user.userType === 'admin' && (
+                  <Link to="/admin" className="flex items-center gap-2 py-2.5 text-sm font-medium text-gray-700 hover:text-primary-600" onClick={() => setMenuOpen(false)}>
+                    <Shield className="h-4 w-4" />Admin
+                  </Link>
+                )}
+                <Link to="/dashboard/profile" className="flex items-center gap-2 py-2.5 text-sm font-medium text-gray-700 hover:text-primary-600" onClick={() => setMenuOpen(false)}>
+                  <User className="h-4 w-4" />{user.firstName} {user.lastName}
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 w-full py-2.5 text-sm font-medium text-red-600 hover:text-red-700"
+                >
+                  <LogOut className="h-4 w-4" />Logout
+                </button>
+              </>
+            ) : (
+              <div className="pt-2 flex flex-col gap-2">
+                <Link to="/login" className="btn-secondary w-full justify-center" onClick={() => setMenuOpen(false)}>Einloggen</Link>
+                <Link to="/register" className="btn-primary w-full justify-center" onClick={() => setMenuOpen(false)}>Registrieren</Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  )
+}
