@@ -62,8 +62,11 @@ export default function ListingFormPage() {
     const { name, value } = e.target
     setForm(f => {
       const updated = { ...f, [name]: value }
-      // Reset category when type changes
-      if (name === 'type') updated.category = ''
+      // Reset category and priceType when type changes
+      if (name === 'type') {
+        updated.category = ''
+        updated.priceType = value === 'service' ? 'hourly' : 'daily'
+      }
       return updated
     })
     setFieldErrors(fe => ({ ...fe, [name]: '' }))

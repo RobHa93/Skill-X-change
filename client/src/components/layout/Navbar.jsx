@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Menu, X, Zap, LogOut, User, LayoutDashboard, Shield } from 'lucide-react'
+import { Menu, X, LogOut, User, LayoutDashboard, Shield } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import Logo from '../../assets/icons/skillXchange_icon.svg'
+import LogoGross from '../../assets/img/SkillXchange_Logo_gross.png'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
@@ -21,11 +21,10 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 font-bold text-xl text-primary-600">
-           <img src={Logo} alt="skillXchange Logo" className="h-6 w-6" />
-            <span>skillXchange</span>
+          <Link to="/" className="flex items-center">
+            <img src={LogoGross} alt="skillXchange – Startseite" className="h-20 w-auto" />
           </Link>
 
           {/* Desktop Nav */}
