@@ -2,7 +2,8 @@ import { useEffect, useState, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal, X, Search } from 'lucide-react'
 import { listingService } from '../services/listing.service'
-import { LISTING_CATEGORIES } from '../utils/helpers'
+import { LISTING_CATEGORIES, FULFILLMENT_TYPES } from '../utils/helpers'
+import { ACTIVE_CANTONS } from '../utils/cantons'
 import ListingCard from '../components/listings/ListingCard'
 import LoadingSpinner from '../components/shared/LoadingSpinner'
 import Alert from '../components/shared/Alert'
@@ -20,6 +21,32 @@ const SORT_OPTIONS = [
   { value: 'priceDesc', label: 'Preis absteigend' },
 ]
 
+const CANTON_OPTIONS = [
+  { value: '', label: 'Alle Kantone' },
+  ...ACTIVE_CANTONS.map(c => ({ value: c.code, label: `${c.code} – ${c.name}` })),
+]
+
+// Fulfillment-Optionen für alle Typen kombiniert (mit Typ-Label)
+const FULFILLMENT_ALL_OPTIONS = [
+  { value: '', label: 'Alle Abwicklungen' },
+  { value: 'pickup', label: 'Nur Abholung' },
+  { value: 'delivery', label: 'Nur Zustellung' },
+  { value: 'onsite', label: 'Vor Ort' },
+  { value: 'remote', label: 'Remote / Online' },
+  { value: 'by_agreement', label: 'Nach Absprache' },
+]
+
+const FULFILLMENT_BY_TYPE = {
+  rental: [
+    { value: '', label: 'Alle Abwicklungen' },
+    ...FULFILLMENT_TYPES.rental,
+  ],
+  service: [
+    { value: '', label: 'Alle Durchführungen' },
+    ...FULFILLMENT_TYPES.service,
+  ],
+}
+
 export default function ListingsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [listings, setListings] = useState([])
@@ -31,6 +58,8 @@ export default function ListingsPage() {
   const search = searchParams.get('search') || ''
   const type = searchParams.get('type') || ''
   const category = searchParams.get('category') || ''
+  const canton = searchParams.get('canton') || ''
+  const fulfillmentType = searchParams.get('fulfillmentType') || ''
   const sort = searchParams.get('sort') || ''
   const minPrice = searchParams.get('minPrice') || ''
   const maxPrice = searchParams.get('maxPrice') || ''
@@ -45,6 +74,8 @@ export default function ListingsPage() {
       if (search) params.search = search
       if (type) params.type = type
       if (category) params.category = category
+      if (canton) params.canton = canton
+      if (fulfillmentType) params.fulfillmentType = fulfillmentType
       if (sort) params.sort = sort
       if (minPrice) params.minPrice = minPrice
       if (maxPrice) params.maxPrice = maxPrice
@@ -57,7 +88,7 @@ export default function ListingsPage() {
     } finally {
       setLoading(false)
     }
-  }, [search, type, category, sort, minPrice, maxPrice])
+  }, [search, type, category, canton, fulfillmentType, sort, minPrice, maxPrice])
 
   useEffect(() => { fetchListings() }, [fetchListings])
 
@@ -65,7 +96,10 @@ export default function ListingsPage() {
     const params = Object.fromEntries(searchParams.entries())
     if (value) params[key] = value
     else delete params[key]
-    if (key !== 'category') delete params.category
+    // Kategorie zurücksetzen wenn Typ geändert wird
+    if (key === 'type') delete params.category
+    // fulfillmentType zurücksetzen wenn Typ geändert wird (ggf. unpassende Option)
+    if (key === 'type') delete params.fulfillmentType
     setSearchParams(params)
   }
 
@@ -79,10 +113,14 @@ export default function ListingsPage() {
     setSearchParams({})
   }
 
-  const hasFilters = search || type || category || sort || minPrice || maxPrice
+  const hasFilters = search || type || category || canton || fulfillmentType || sort || minPrice || maxPrice
   const categoryOptions = type
     ? [{ value: '', label: 'Alle Kategorien' }, ...(LISTING_CATEGORIES[type] || [])]
     : [{ value: '', label: 'Alle Kategorien' }]
+
+  const fulfillmentOptions = type
+    ? FULFILLMENT_BY_TYPE[type] || FULFILLMENT_ALL_OPTIONS
+    : FULFILLMENT_ALL_OPTIONS
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -119,41 +157,57 @@ export default function ListingsPage() {
 
         {/* Filters */}
         {showFilters && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-3 border-t border-gray-100">
-            <Select
-              value={type}
-              onChange={e => updateParam('type', e.target.value)}
-              options={TYPE_OPTIONS}
-              placeholder=""
-            />
-            <Select
-              value={category}
-              onChange={e => updateParam('category', e.target.value)}
-              options={categoryOptions}
-              placeholder=""
-            />
-            <Select
-              value={sort}
-              onChange={e => updateParam('sort', e.target.value)}
-              options={SORT_OPTIONS}
-              placeholder=""
-            />
-            <input
-              type="number"
-              value={minPrice}
-              onChange={e => updateParam('minPrice', e.target.value)}
-              placeholder="Preis von (CHF)"
-              className="input text-sm"
-              min="0"
-            />
-            <input
-              type="number"
-              value={maxPrice}
-              onChange={e => updateParam('maxPrice', e.target.value)}
-              placeholder="Preis bis (CHF)"
-              className="input text-sm"
-              min="0"
-            />
+          <div className="space-y-3 pt-3 border-t border-gray-100">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <Select
+                value={type}
+                onChange={e => updateParam('type', e.target.value)}
+                options={TYPE_OPTIONS}
+                placeholder=""
+              />
+              <Select
+                value={category}
+                onChange={e => updateParam('category', e.target.value)}
+                options={categoryOptions}
+                placeholder=""
+              />
+              <Select
+                value={canton}
+                onChange={e => updateParam('canton', e.target.value)}
+                options={CANTON_OPTIONS}
+                placeholder=""
+              />
+              <Select
+                value={fulfillmentType}
+                onChange={e => updateParam('fulfillmentType', e.target.value)}
+                options={fulfillmentOptions}
+                placeholder=""
+              />
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <Select
+                value={sort}
+                onChange={e => updateParam('sort', e.target.value)}
+                options={SORT_OPTIONS}
+                placeholder=""
+              />
+              <input
+                type="number"
+                value={minPrice}
+                onChange={e => updateParam('minPrice', e.target.value)}
+                placeholder="Preis von (CHF)"
+                className="input text-sm"
+                min="0"
+              />
+              <input
+                type="number"
+                value={maxPrice}
+                onChange={e => updateParam('maxPrice', e.target.value)}
+                placeholder="Preis bis (CHF)"
+                className="input text-sm"
+                min="0"
+              />
+            </div>
           </div>
         )}
 
@@ -165,6 +219,8 @@ export default function ListingsPage() {
               {search && <FilterChip label={`Suche: "${search}"`} onRemove={() => { setLocalSearch(''); updateParam('search', '') }} />}
               {type && <FilterChip label={type === 'service' ? 'Dienstleistungen' : 'Vermietungen'} onRemove={() => updateParam('type', '')} />}
               {category && <FilterChip label={category} onRemove={() => updateParam('category', '')} />}
+              {canton && <FilterChip label={`Kanton: ${canton}`} onRemove={() => updateParam('canton', '')} />}
+              {fulfillmentType && <FilterChip label={fulfillmentType} onRemove={() => updateParam('fulfillmentType', '')} />}
               {minPrice && <FilterChip label={`Ab CHF ${minPrice}`} onRemove={() => updateParam('minPrice', '')} />}
               {maxPrice && <FilterChip label={`Bis CHF ${maxPrice}`} onRemove={() => updateParam('maxPrice', '')} />}
             </div>

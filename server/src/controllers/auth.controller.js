@@ -4,6 +4,7 @@ const { v4: uuidv4 } = require('uuid');
 const crypto = require('crypto');
 const { getDb } = require('../config/firebase');
 const { sendMail } = require('../config/mailer');
+const { CANTON_CODES } = require('../utils/cantons');
 
 const SALT_ROUNDS = 12;
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -25,7 +26,15 @@ function safeUser(user) {
 
 async function register(req, res, next) {
   try {
-    const { email, password, firstName, lastName, userType, businessName, phone, location } = req.body;
+    const { email, password, firstName, lastName, userType, businessName, phone } = req.body;
+    // location als Objekt { city?, canton? } – nie als plain String speichern
+    const rawLocation = req.body.location;
+    const location = rawLocation && typeof rawLocation === 'object'
+      ? {
+          city: typeof rawLocation.city === 'string' ? rawLocation.city.trim().slice(0, 100) : '',
+          canton: CANTON_CODES.includes(rawLocation.canton) ? rawLocation.canton : '',
+        }
+      : null;
 
     const db = getDb();
     const usersRef = db.collection('users');

@@ -4,7 +4,9 @@ const { getDb } = require('../config/firebase');
 
 const ALLOWED_FIELDS = [
   'title', 'description', 'type', 'category', 'subCategory',
-  'price', 'priceType', 'location', 'images',
+  'price', 'priceType',
+  'availableInCantons', 'fulfillmentType',
+  'images',
   'contactEmail', 'contactPhone', 'status',
 ];
 
@@ -12,7 +14,11 @@ function sanitizeListing(data) {
   const result = {};
   for (const key of ALLOWED_FIELDS) {
     if (data[key] !== undefined) {
-      result[key] = typeof data[key] === 'string' ? xss(data[key]) : data[key];
+      if (Array.isArray(data[key])) {
+        result[key] = data[key].map(v => typeof v === 'string' ? xss(v) : v);
+      } else {
+        result[key] = typeof data[key] === 'string' ? xss(data[key]) : data[key];
+      }
     }
   }
   return result;
@@ -23,21 +29,35 @@ function sanitizeListing(data) {
 async function getListings(req, res, next) {
   try {
     const db = getDb();
-    const { type, category, location, minPrice, maxPrice, sort, search, page = 1, limit = 20 } = req.query;
+    const {
+      type, category, canton, fulfillmentType,
+      minPrice, maxPrice, sort, search,
+      page = 1, limit = 20,
+    } = req.query;
 
-    // Fetch all active listings, filter/sort in memory (avoids composite index requirement)
     const snapshot = await db.collection('listings').where('status', '==', 'active').get();
     let listings = snapshot.docs.map(d => d.data());
 
     // In-memory filters
     if (type) listings = listings.filter(l => l.type === type);
     if (category) listings = listings.filter(l => l.category === category);
-    if (location) {
-      const loc = location.toLowerCase();
-      listings = listings.filter(l => l.location?.toLowerCase().includes(loc));
+
+    // Kanton-Filter: Inserat muss den gesuchten Kanton in availableInCantons haben
+    if (canton) {
+      listings = listings.filter(l =>
+        Array.isArray(l.availableInCantons)
+          ? l.availableInCantons.includes(canton)
+          : false
+      );
     }
+
+    if (fulfillmentType) {
+      listings = listings.filter(l => l.fulfillmentType === fulfillmentType);
+    }
+
     if (minPrice !== undefined) listings = listings.filter(l => Number(l.price) >= Number(minPrice));
     if (maxPrice !== undefined) listings = listings.filter(l => Number(l.price) <= Number(maxPrice));
+
     if (search) {
       const q = search.toLowerCase();
       listings = listings.filter(l =>
@@ -79,15 +99,20 @@ async function getListing(req, res, next) {
     const listing = doc.data();
     if (listing.status === 'deleted') return res.status(404).json({ error: 'Inserat nicht gefunden.' });
 
-    // Fetch owner info (public only)
+    // Öffentliche Anbieterdaten: nur Kanton anzeigen, nie Wohnort
     const ownerDoc = await db.collection('users').doc(listing.ownerId).get();
     const ownerData = ownerDoc.exists ? ownerDoc.data() : {};
+    const ownerLocation = ownerData.location;
+
     const owner = {
       displayName: ownerData.displayName,
       userType: ownerData.userType,
       businessName: ownerData.businessName,
       isBusinessVerified: ownerData.isBusinessVerified,
-      location: ownerData.location,
+      // Nur Kanton weitergeben, nie city oder plain-String-Wohnort
+      location: ownerLocation && typeof ownerLocation === 'object'
+        ? { canton: ownerLocation.canton }
+        : null,
     };
 
     return res.json({ listing: { ...listing, owner } });
@@ -168,7 +193,6 @@ async function deleteListing(req, res, next) {
       return res.status(403).json({ error: 'Keine Berechtigung.' });
     }
 
-    // Soft delete
     await doc.ref.update({ status: 'deleted', updatedAt: new Date().toISOString() });
     return res.json({ message: 'Inserat gelöscht.' });
   } catch (err) {

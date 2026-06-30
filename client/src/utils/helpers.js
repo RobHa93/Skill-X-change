@@ -75,3 +75,28 @@ export const PRICE_TYPES = {
     { value: 'negotiable', label: 'Nach Absprache' },
   ],
 }
+
+export const FULFILLMENT_TYPES = {
+  rental: [
+    { value: 'pickup', label: 'Nur Abholung' },
+    { value: 'delivery', label: 'Nur Zustellung' },
+    { value: 'by_agreement', label: 'Nach Absprache' },
+  ],
+  service: [
+    { value: 'onsite', label: 'Vor Ort' },
+    { value: 'remote', label: 'Remote / Online' },
+    { value: 'by_agreement', label: 'Nach Absprache' },
+  ],
+}
+
+const FULFILLMENT_LABELS = {
+  pickup: 'Nur Abholung',
+  delivery: 'Nur Zustellung',
+  onsite: 'Vor Ort',
+  remote: 'Remote / Online',
+  by_agreement: 'Nach Absprache',
+}
+
+export function getFulfillmentLabel(value) {
+  return FULFILLMENT_LABELS[value] || value
+}

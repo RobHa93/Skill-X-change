@@ -2,13 +2,34 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   MapPin, Calendar, BriefcaseBusiness, User, ArrowLeft,
-  TrendingUp, Shield, Phone, Mail, MessageSquare, Tag, ChevronRight
+  TrendingUp, Shield, Phone, Mail, MessageSquare, Tag, ChevronRight,
+  Truck, MonitorSmartphone, HandshakeIcon
 } from 'lucide-react'
 import { listingService } from '../services/listing.service'
-import { formatPrice, formatDate } from '../utils/helpers'
+import { formatPrice, formatDate, getFulfillmentLabel } from '../utils/helpers'
+import { getCantonName, getCantonNames } from '../utils/cantons'
 import LoadingSpinner from '../components/shared/LoadingSpinner'
 import Alert from '../components/shared/Alert'
 import ContactModal from '../components/listings/ContactModal'
+
+const FULFILLMENT_ICONS = {
+  pickup: <Truck className="h-4 w-4 text-gray-400" />,
+  delivery: <Truck className="h-4 w-4 text-gray-400" />,
+  onsite: <MapPin className="h-4 w-4 text-gray-400" />,
+  remote: <MonitorSmartphone className="h-4 w-4 text-gray-400" />,
+  by_agreement: <HandshakeIcon className="h-4 w-4 text-gray-400" />,
+}
+
+function ownerCantonLabel(owner) {
+  const loc = owner?.location
+  if (!loc) return null
+  // Neues Format: { city, canton }
+  if (typeof loc === 'object' && loc.canton) return getCantonName(loc.canton)
+  // Legacy: plain string – nur anzeigen, wenn es ein gültiges Kantonskürzel ist
+  if (typeof loc === 'string' && loc.length === 2) return getCantonName(loc)
+  // Legacy-String ohne Kanton: nicht öffentlich anzeigen
+  return null
+}
 
 export default function ListingDetailPage() {
   const { id } = useParams()
@@ -34,6 +55,11 @@ export default function ListingDetailPage() {
   if (!listing) return null
 
   const isPromoted = listing.isPromoted
+  const cantonLabel = ownerCantonLabel(listing.owner)
+  const availableCantons = listing.availableInCantons?.length > 0
+    ? getCantonNames(listing.availableInCantons)
+    : null
+  const fulfillment = listing.fulfillmentType
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -67,10 +93,18 @@ export default function ListingDetailPage() {
 
             {/* Key info */}
             <div className="flex flex-wrap gap-4 text-sm text-gray-500 mb-6">
-              <span className="flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-gray-400" />
-                {listing.location}
-              </span>
+              {availableCantons && (
+                <span className="flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4 text-gray-400" />
+                  Verfügbar in: {availableCantons}
+                </span>
+              )}
+              {fulfillment && (
+                <span className="flex items-center gap-1.5">
+                  {FULFILLMENT_ICONS[fulfillment]}
+                  {getFulfillmentLabel(fulfillment)}
+                </span>
+              )}
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 text-gray-400" />
                 {formatDate(listing.createdAt)}
@@ -128,10 +162,12 @@ export default function ListingDetailPage() {
                 )}
               </div>
             </div>
-            {listing.owner?.location && (
+
+            {/* Nur Kanton anzeigen, nie den genauen Wohnort */}
+            {cantonLabel && (
               <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
                 <MapPin className="h-4 w-4" />
-                {listing.owner.location}
+                Anbieter aus {cantonLabel}
               </div>
             )}
 
@@ -155,7 +191,7 @@ export default function ListingDetailPage() {
             )}
           </div>
 
-          {/* Tags */}
+          {/* Details */}
           <div className="card p-5">
             <h2 className="font-semibold text-gray-900 mb-3">Details</h2>
             <div className="space-y-2 text-sm">
@@ -171,10 +207,18 @@ export default function ListingDetailPage() {
                 <span className="text-gray-500">Anbietertyp</span>
                 <span className="font-medium text-gray-800">{listing.providerType === 'business' ? 'Gewerblich' : 'Privat'}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-500">Region</span>
-                <span className="font-medium text-gray-800">{listing.location}</span>
-              </div>
+              {fulfillment && (
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-500">{listing.type === 'rental' ? 'Abwicklung' : 'Durchführung'}</span>
+                  <span className="font-medium text-gray-800">{getFulfillmentLabel(fulfillment)}</span>
+                </div>
+              )}
+              {availableCantons && (
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-gray-500 flex-shrink-0">Verfügbar in</span>
+                  <span className="font-medium text-gray-800 text-right">{availableCantons}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>

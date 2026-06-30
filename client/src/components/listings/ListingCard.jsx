@@ -1,11 +1,37 @@
 import { Link } from 'react-router-dom'
-import { MapPin, TrendingUp, Wrench, BriefcaseBusiness, ArrowRight } from 'lucide-react'
-import { formatPrice, truncate } from '../../utils/helpers'
+import { MapPin, TrendingUp, Wrench, BriefcaseBusiness, Truck, MonitorSmartphone, HandshakeIcon } from 'lucide-react'
+import { formatPrice, getFulfillmentLabel } from '../../utils/helpers'
+import { getCantonName } from '../../utils/cantons'
+
+const FULFILLMENT_ICONS = {
+  pickup: <Truck className="h-3 w-3" />,
+  delivery: <Truck className="h-3 w-3" />,
+  onsite: <MapPin className="h-3 w-3" />,
+  remote: <MonitorSmartphone className="h-3 w-3" />,
+  by_agreement: <HandshakeIcon className="h-3 w-3" />,
+}
+
+function truncate(str, max = 100) {
+  if (!str) return ''
+  return str.length <= max ? str : str.slice(0, max) + '…'
+}
 
 export default function ListingCard({ listing }) {
   const isPromoted = listing.isPromoted && listing.promotedUntil
     ? new Date(listing.promotedUntil) > new Date()
     : listing.isPromoted
+
+  // Kanton aus availableInCantons (erstes Element) oder aus legacy location
+  const primaryCanton = listing.availableInCantons?.[0]
+  const locationLabel = primaryCanton
+    ? getCantonName(primaryCanton)
+    : listing.location || null
+
+  const extraCantons = listing.availableInCantons?.length > 1
+    ? `+${listing.availableInCantons.length - 1}`
+    : null
+
+  const fulfillment = listing.fulfillmentType
 
   return (
     <Link
@@ -45,25 +71,40 @@ export default function ListingCard({ listing }) {
         <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 text-sm text-gray-500 min-w-0">
             <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-            <span className="truncate">{listing.location}</span>
+            {locationLabel ? (
+              <span className="truncate">
+                {locationLabel}
+                {extraCantons && <span className="ml-1 text-xs text-gray-400">{extraCantons}</span>}
+              </span>
+            ) : (
+              <span className="text-gray-300 italic text-xs">Kanton nicht angegeben</span>
+            )}
           </div>
           <span className="font-semibold text-primary-700 text-sm whitespace-nowrap flex-shrink-0">
             {formatPrice(listing.price, listing.priceType)}
           </span>
         </div>
 
-        {/* Provider */}
-        <div className="flex items-center gap-1.5 mt-2 text-xs text-gray-400">
-          {listing.providerType === 'business' ? (
-            <>
-              <BriefcaseBusiness className="h-3.5 w-3.5" />
-              <span>Gewerblich</span>
-            </>
-          ) : (
-            <>
-              <Wrench className="h-3.5 w-3.5" />
-              <span>Privat</span>
-            </>
+        {/* Fulfillment + Provider */}
+        <div className="flex items-center justify-between mt-2">
+          <div className="flex items-center gap-1.5 text-xs text-gray-400">
+            {listing.providerType === 'business' ? (
+              <>
+                <BriefcaseBusiness className="h-3.5 w-3.5" />
+                <span>Gewerblich</span>
+              </>
+            ) : (
+              <>
+                <Wrench className="h-3.5 w-3.5" />
+                <span>Privat</span>
+              </>
+            )}
+          </div>
+          {fulfillment && (
+            <div className="flex items-center gap-1 text-xs text-gray-400">
+              {FULFILLMENT_ICONS[fulfillment]}
+              <span>{getFulfillmentLabel(fulfillment)}</span>
+            </div>
           )}
         </div>
       </div>

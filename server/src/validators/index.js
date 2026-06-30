@@ -1,4 +1,9 @@
 const { body, param, query, validationResult } = require('express-validator');
+const { CANTON_CODES } = require('../utils/cantons');
+
+const VALID_FULFILLMENT_RENTAL = ['pickup', 'delivery', 'by_agreement'];
+const VALID_FULFILLMENT_SERVICE = ['onsite', 'remote', 'by_agreement'];
+const ALL_FULFILLMENT = [...new Set([...VALID_FULFILLMENT_RENTAL, ...VALID_FULFILLMENT_SERVICE])];
 
 function validate(req, res, next) {
   const errors = validationResult(req);
@@ -22,7 +27,12 @@ const authValidators = {
     body('userType').optional().isIn(['private', 'business']).withMessage('Ungültiger Benutzertyp.'),
     body('businessName').optional().trim().isLength({ max: 100 }),
     body('phone').optional().trim().isMobilePhone().withMessage('Ungültige Telefonnummer.'),
-    body('location').optional().trim().isLength({ max: 100 }),
+    // location als Objekt { city?, canton? } oder weggelassen
+    body('location.city').optional().trim().isLength({ max: 100 }),
+    body('location.canton')
+      .optional()
+      .isIn(CANTON_CODES)
+      .withMessage('Ungültiger Kanton.'),
     validate,
   ],
   login: [
@@ -52,10 +62,29 @@ const listingValidators = {
     body('category').trim().notEmpty().withMessage('Kategorie ist erforderlich.'),
     body('price').optional().isNumeric().withMessage('Preis muss eine Zahl sein.'),
     body('priceType').optional().isIn(['hourly', 'daily', 'weekly', 'fixed', 'negotiable']),
-    body('location').trim().notEmpty().withMessage('Standort ist erforderlich.').isLength({ max: 100 }),
     body('contactEmail').isEmail().normalizeEmail().withMessage('Gültige Kontakt-E-Mail erforderlich.'),
     body('contactPhone').optional().trim().isLength({ max: 30 }),
     body('images').optional().isArray({ max: 5 }).withMessage('Maximal 5 Bilder erlaubt.'),
+    // Neue Standort- und Verfügbarkeitsfelder
+    body('availableInCantons')
+      .isArray({ min: 1 })
+      .withMessage('Mindestens ein Kanton muss ausgewählt werden.'),
+    body('availableInCantons.*')
+      .isIn(CANTON_CODES)
+      .withMessage('Ungültiger Kanton in availableInCantons.'),
+    body('fulfillmentType')
+      .notEmpty().withMessage('Abwicklungsart ist erforderlich.')
+      .isIn(ALL_FULFILLMENT).withMessage('Ungültige Abwicklungsart.')
+      .custom((value, { req }) => {
+        const type = req.body.type;
+        if (type === 'rental' && !VALID_FULFILLMENT_RENTAL.includes(value)) {
+          throw new Error('Ungültige Abwicklungsart für Vermietung.');
+        }
+        if (type === 'service' && !VALID_FULFILLMENT_SERVICE.includes(value)) {
+          throw new Error('Ungültige Durchführungsart für Dienstleistung.');
+        }
+        return true;
+      }),
     validate,
   ],
   update: [
@@ -66,6 +95,18 @@ const listingValidators = {
     body('price').optional().isNumeric(),
     body('priceType').optional().isIn(['hourly', 'daily', 'weekly', 'fixed', 'negotiable']),
     body('status').optional().isIn(['active', 'inactive']),
+    body('availableInCantons')
+      .optional()
+      .isArray({ min: 1 })
+      .withMessage('Mindestens ein Kanton muss ausgewählt werden.'),
+    body('availableInCantons.*')
+      .optional()
+      .isIn(CANTON_CODES)
+      .withMessage('Ungültiger Kanton in availableInCantons.'),
+    body('fulfillmentType')
+      .optional()
+      .isIn(ALL_FULFILLMENT)
+      .withMessage('Ungültige Abwicklungsart.'),
     validate,
   ],
 };

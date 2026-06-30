@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Save } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { listingService } from '../../services/listing.service'
-import { LISTING_CATEGORIES, PRICE_TYPES, getErrorMessage } from '../../utils/helpers'
+import { LISTING_CATEGORIES, PRICE_TYPES, FULFILLMENT_TYPES, getErrorMessage } from '../../utils/helpers'
+import { ACTIVE_CANTONS } from '../../utils/cantons'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
@@ -20,7 +21,9 @@ const emptyForm = {
   title: '', description: '', type: 'service',
   category: '', subCategory: '',
   price: '', priceType: 'hourly',
-  location: '', contactEmail: '', contactPhone: '',
+  fulfillmentType: 'onsite',
+  availableInCantons: [],
+  contactEmail: '', contactPhone: '',
   status: 'active',
 }
 
@@ -48,7 +51,8 @@ export default function ListingFormPage() {
           subCategory: listing.subCategory || '',
           price: listing.price ?? '',
           priceType: listing.priceType || 'hourly',
-          location: listing.location || '',
+          fulfillmentType: listing.fulfillmentType || (listing.type === 'rental' ? 'by_agreement' : 'onsite'),
+          availableInCantons: listing.availableInCantons || [],
           contactEmail: listing.contactEmail || '',
           contactPhone: listing.contactPhone || '',
           status: listing.status || 'active',
@@ -62,14 +66,27 @@ export default function ListingFormPage() {
     const { name, value } = e.target
     setForm(f => {
       const updated = { ...f, [name]: value }
-      // Reset category and priceType when type changes
       if (name === 'type') {
         updated.category = ''
         updated.priceType = value === 'service' ? 'hourly' : 'daily'
+        updated.fulfillmentType = value === 'service' ? 'onsite' : 'pickup'
       }
       return updated
     })
     setFieldErrors(fe => ({ ...fe, [name]: '' }))
+  }
+
+  function toggleCanton(code) {
+    setForm(f => {
+      const already = f.availableInCantons.includes(code)
+      return {
+        ...f,
+        availableInCantons: already
+          ? f.availableInCantons.filter(c => c !== code)
+          : [...f.availableInCantons, code],
+      }
+    })
+    setFieldErrors(fe => ({ ...fe, availableInCantons: '' }))
   }
 
   function validate() {
@@ -77,7 +94,7 @@ export default function ListingFormPage() {
     if (!form.title.trim()) errors.title = 'Titel erforderlich'
     if (!form.description.trim()) errors.description = 'Beschreibung erforderlich'
     if (!form.category) errors.category = 'Kategorie erforderlich'
-    if (!form.location.trim()) errors.location = 'Standort erforderlich'
+    if (form.availableInCantons.length === 0) errors.availableInCantons = 'Mindestens ein Kanton erforderlich'
     if (!form.contactEmail) errors.contactEmail = 'Kontakt-E-Mail erforderlich'
     if (form.price && isNaN(Number(form.price))) errors.price = 'Ungültiger Preis'
     return errors
@@ -95,7 +112,10 @@ export default function ListingFormPage() {
 
     setLoading(true)
     try {
-      const data = { ...form, price: form.price ? Number(form.price) : null }
+      const data = {
+        ...form,
+        price: form.price ? Number(form.price) : null,
+      }
       if (isEdit) {
         await listingService.updateListing(id, data)
         setSuccess('Inserat erfolgreich aktualisiert.')
@@ -112,6 +132,7 @@ export default function ListingFormPage() {
 
   const categoryOptions = LISTING_CATEGORIES[form.type] || []
   const priceTypeOptions = PRICE_TYPES[form.type] || []
+  const fulfillmentOptions = FULFILLMENT_TYPES[form.type] || []
 
   if (fetchLoading) return <LoadingSpinner />
 
@@ -176,9 +197,9 @@ export default function ListingFormPage() {
             />
           </div>
 
-          {/* Price & Location */}
+          {/* Price & Fulfillment */}
           <div className="card p-6 space-y-5">
-            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Preis & Standort</h2>
+            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Preis & Abwicklung</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
@@ -201,14 +222,51 @@ export default function ListingFormPage() {
               />
             </div>
 
-            <Input
-              label="Standort / Region"
-              name="location"
-              value={form.location}
+            <Select
+              label={form.type === 'rental' ? 'Abwicklung' : 'Durchführung'}
+              name="fulfillmentType"
+              value={form.fulfillmentType}
               onChange={handleChange}
-              error={fieldErrors.location}
-              placeholder="z. B. Zürich, Winterthur…"
+              options={fulfillmentOptions}
             />
+          </div>
+
+          {/* Available Cantons */}
+          <div className="card p-6 space-y-4">
+            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Verfügbarkeit</h2>
+            <div>
+              <p className="label mb-2">Verfügbar in Kanton(en)</p>
+              <p className="text-xs text-gray-500 mb-3">
+                Wähle alle Kantone, in denen du dein Angebot anbietest.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                {ACTIVE_CANTONS.map(canton => {
+                  const selected = form.availableInCantons.includes(canton.code)
+                  return (
+                    <label
+                      key={canton.code}
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer text-sm transition-colors select-none ${
+                        selected
+                          ? 'bg-primary-50 border-primary-400 text-primary-700 font-medium'
+                          : 'border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={() => toggleCanton(canton.code)}
+                        className="sr-only"
+                      />
+                      <span className="w-7 font-mono text-xs text-gray-400">{canton.code}</span>
+                      <span className="truncate">{canton.name}</span>
+                    </label>
+                  )
+                })}
+              </div>
+              {fieldErrors.availableInCantons && (
+                <p className="text-sm text-red-600 mt-2">{fieldErrors.availableInCantons}</p>
+              )}
+            </div>
           </div>
 
           {/* Contact */}
