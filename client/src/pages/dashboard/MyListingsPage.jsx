@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ListPlus, Pencil, Trash2, Eye, EyeOff, TrendingUp } from 'lucide-react'
 import { listingService } from '../../services/listing.service'
 import { formatPrice, formatDate } from '../../utils/helpers'
+import { getCantonNames } from '../../utils/cantons'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
@@ -90,7 +91,7 @@ export default function MyListingsPage() {
                   {listing.type === 'service' ? 'Dienstleistung' : 'Vermietung'} ·{' '}
                   {listing.category} ·{' '}
                   {formatPrice(listing.price, listing.priceType)} ·{' '}
-                  {listing.location}
+                  {getCantonNames(listing.availableInCantons) || listing.location}
                 </p>
                 <p className="text-xs text-gray-400 mt-1">Erstellt {formatDate(listing.createdAt)}</p>
               </div>

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Zap, Eye, EyeOff, CheckCircle } from 'lucide-react'
+import { Eye, EyeOff, CheckCircle } from 'lucide-react'
 import { authService } from '../services/auth.service'
 import { getErrorMessage } from '../utils/helpers'
 import Alert from '../components/shared/Alert'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
+import BrandIcon from '../components/shared/BrandIcon'
 
 export default function ResetPasswordPage() {
   const { token } = useParams()
@@ -52,7 +53,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 text-primary-600 font-bold text-2xl">
-            <Zap className="h-7 w-7" />
+            <BrandIcon className="h-9 w-9" />
             skillXchange
           </Link>
         </div>

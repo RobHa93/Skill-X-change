@@ -40,3 +40,14 @@ export function getCantonNames(codes) {
 }
 
 export const CANTON_CODES = ACTIVE_CANTONS.map(c => c.code)
+
+// user.location ist entweder { city, canton } (neues Format) oder ein Legacy-String
+export function formatUserLocation(location) {
+  if (!location) return null
+  if (typeof location === 'string') return location || null
+  const { city, canton } = location
+  if (city && canton) return `${city} (${getCantonName(canton)})`
+  if (city) return city
+  if (canton) return getCantonName(canton)
+  return null
+}

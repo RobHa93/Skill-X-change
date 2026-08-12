@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Zap } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { getErrorMessage } from '../utils/helpers'
 import Alert from '../components/shared/Alert'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
+import BrandIcon from '../components/shared/BrandIcon'
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -39,7 +40,7 @@ export default function LoginPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 text-primary-600 font-bold text-2xl mb-2">
-            <Zap className="h-7 w-7" />
+            <BrandIcon className="h-9 w-9" />
             skillXchange
           </Link>
           <h1 className="text-2xl font-bold text-gray-900 mt-4">Willkommen zurück</h1>

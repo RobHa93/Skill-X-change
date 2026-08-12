@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { TrendingUp, EyeOff, Trash2, ExternalLink } from 'lucide-react'
 import { adminService } from '../../services/admin.service'
 import { formatDate, formatPrice } from '../../utils/helpers'
+import { getCantonNames } from '../../utils/cantons'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
@@ -104,7 +105,7 @@ export default function AdminListingsPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-400">{listing.location}</p>
+                    <p className="text-xs text-gray-400">{getCantonNames(listing.availableInCantons) || listing.location}</p>
                   </td>
                   <td className="px-4 py-3">
                     <span className={listing.type === 'service' ? 'badge-service' : 'badge-rental'}>

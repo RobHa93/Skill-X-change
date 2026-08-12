@@ -21,10 +21,14 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-16 sm:h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center">
-            <img src={LogoGross} alt="skillXchange – Startseite" className="h-20 w-auto" />
+          <Link to="/" className="flex items-center shrink-0">
+            <img
+              src={LogoGross}
+              alt="skillXchange – Startseite"
+              className="h-9 sm:h-11 lg:h-12 w-auto max-w-[62vw] object-contain"
+            />
           </Link>
 
           {/* Desktop Nav */}

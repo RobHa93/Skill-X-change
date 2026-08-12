@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ListPlus, List, CheckCircle, Clock, TrendingUp, ArrowRight } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { listingService } from '../../services/listing.service'
+import { formatUserLocation, getCantonNames } from '../../utils/cantons'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 
 export default function DashboardPage() {
@@ -40,7 +41,7 @@ export default function DashboardPage() {
             ? `Gewerbliches Konto${user.businessName ? ` – ${user.businessName}` : ''}`
             : 'Privates Konto'}
           {' · '}
-          {user?.location || 'Kein Standort angegeben'}
+          {formatUserLocation(user?.location) || 'Kein Standort angegeben'}
         </p>
       </div>
 
@@ -106,7 +107,7 @@ export default function DashboardPage() {
               <div key={listing.id} className="px-6 py-4 flex items-center gap-4">
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-gray-900 truncate">{listing.title}</p>
-                  <p className="text-sm text-gray-500">{listing.location}</p>
+                  <p className="text-sm text-gray-500">{getCantonNames(listing.availableInCantons) || listing.location}</p>
                 </div>
                 <span className={`badge ${listing.status === 'active' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-gray-100 text-gray-600'} border`}>
                   {listing.status === 'active' ? 'Aktiv' : 'Inaktiv'}

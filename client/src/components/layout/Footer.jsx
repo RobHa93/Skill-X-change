@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Zap } from 'lucide-react'
+import BrandIcon from '../shared/BrandIcon'
 
 export default function Footer() {
   return (
@@ -8,8 +8,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center gap-2 text-white font-bold text-xl mb-3">
-              <Zap className="h-6 w-6 text-primary-400" />
+            <div className="flex items-center gap-2.5 text-white font-bold text-xl mb-3">
+              <BrandIcon className="h-9 w-9" />
               skillXchange
             </div>
             <p className="text-sm leading-relaxed max-w-sm">
