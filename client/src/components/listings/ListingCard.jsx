@@ -36,7 +36,7 @@ export default function ListingCard({ listing }) {
   return (
     <Link
       to={`/listings/${listing.id}`}
-      className={`card flex flex-col hover:shadow-md transition-shadow group ${isPromoted ? 'ring-1 ring-amber-300' : ''}`}
+      className={`card flex flex-col hover:border-primary-300 transition-colors group ${isPromoted ? 'ring-1 ring-accent-300' : ''}`}
     >
       {/* Promoted badge */}
       {isPromoted && (

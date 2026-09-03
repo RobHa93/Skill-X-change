@@ -60,9 +60,9 @@ export default function DashboardPage() {
 
       {/* Quick actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Link to="/dashboard/listings/new" className="card p-6 hover:shadow-md transition-shadow group">
+        <Link to="/dashboard/listings/new" className="card p-6 hover:border-primary-300 transition-colors group">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-primary-100 rounded-xl text-primary-600">
+            <div className="p-3 bg-primary-100 rounded-md text-primary-600">
               <ListPlus className="h-6 w-6" />
             </div>
             <div>
@@ -75,9 +75,9 @@ export default function DashboardPage() {
           </div>
         </Link>
 
-        <Link to="/dashboard/listings" className="card p-6 hover:shadow-md transition-shadow group">
+        <Link to="/dashboard/listings" className="card p-6 hover:border-primary-300 transition-colors group">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-gray-100 rounded-xl text-gray-600">
+            <div className="p-3 bg-gray-100 rounded-md text-gray-600">
               <List className="h-6 w-6" />
             </div>
             <div>

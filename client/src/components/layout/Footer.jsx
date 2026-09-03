@@ -3,12 +3,12 @@ import BrandIcon from '../shared/BrandIcon'
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-gray-400 mt-auto">
+    <footer className="bg-ink text-gray-400 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center gap-2.5 text-white font-bold text-xl mb-3">
+            <div className="flex items-center gap-2.5 text-white font-display font-bold text-xl mb-3">
               <BrandIcon className="h-9 w-9" />
               skillXchange
             </div>
@@ -24,22 +24,22 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-semibold text-sm mb-3">Plattform</h3>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/listings" className="hover:text-white transition-colors">Inserate durchsuchen</Link></li>
-              <li><Link to="/register" className="hover:text-white transition-colors">Registrieren</Link></li>
-              <li><Link to="/login" className="hover:text-white transition-colors">Einloggen</Link></li>
+              <li><Link to="/listings" className="hover:text-accent-300 transition-colors">Inserate durchsuchen</Link></li>
+              <li><Link to="/register" className="hover:text-accent-300 transition-colors">Registrieren</Link></li>
+              <li><Link to="/login" className="hover:text-accent-300 transition-colors">Einloggen</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-white font-semibold text-sm mb-3">Rechtliches</h3>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/terms" className="hover:text-white transition-colors">AGB</Link></li>
-              <li><Link to="/privacy" className="hover:text-white transition-colors">Datenschutz</Link></li>
+              <li><Link to="/terms" className="hover:text-accent-300 transition-colors">AGB</Link></li>
+              <li><Link to="/privacy" className="hover:text-accent-300 transition-colors">Datenschutz</Link></li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-gray-800 mt-10 pt-6 text-sm text-center text-gray-500">
+        <div className="border-t border-white/10 mt-10 pt-6 text-sm text-center text-gray-500">
           © {new Date().getFullYear()} skillXchange. Alle Rechte vorbehalten.
         </div>
       </div>

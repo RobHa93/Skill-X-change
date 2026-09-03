@@ -28,9 +28,12 @@ export default {
           800: '#8C5E00',
           900: '#5F3F00',
         },
+        ink: '#0E1B1C',
+        paper: '#FAF8F3',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        display: ['Archivo', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
       },
     },
   },

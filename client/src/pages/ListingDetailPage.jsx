@@ -112,7 +112,7 @@ export default function ListingDetailPage() {
             </div>
 
             {/* Price */}
-            <div className="bg-primary-50 rounded-xl p-4 mb-6">
+            <div className="bg-primary-50 rounded-md p-4 mb-6">
               <p className="text-sm text-primary-600 font-medium mb-1">Preis</p>
               <p className="text-3xl font-bold text-primary-700">{formatPrice(listing.price, listing.priceType)}</p>
             </div>
@@ -127,7 +127,7 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Disclaimer */}
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 flex items-start gap-3">
             <Shield className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-medium text-amber-800 mb-1">Hinweis zur Abwicklung</p>
