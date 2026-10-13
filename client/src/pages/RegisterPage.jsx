@@ -117,7 +117,7 @@ export default function RegisterPage() {
         {form.userType === 'business' && (
           <Input label="Firmenname" name="businessName" value={form.businessName} onChange={handleChange} error={fieldErrors.businessName} autoComplete="organization" placeholder="Muster GmbH" />
         )}
-        <p className="-mt-3 text-xs text-gray-500">Öffentlich erscheint nur dein Vorname mit Initial (z. B. «Anna M.») bzw. der Firmenname.</p>
+        <p className="-mt-3 text-xs text-gray-600">Öffentlich erscheint nur dein Vorname mit Initial (z. B. «Anna M.») bzw. der Firmenname.</p>
 
         <Input
           label="E-Mail-Adresse"

@@ -9,7 +9,7 @@ export default function PrivacyPage() {
       </Link>
       <div className="card p-6 sm:p-10 legal">
         <h1 className="text-3xl font-bold text-ink mb-6">Datenschutzerklärung</h1>
-        <p className="text-sm text-gray-500 mb-8">Stand: {new Date().getFullYear()} – Platzhalter, noch nicht rechtskräftig</p>
+        <p className="text-sm text-gray-600 mb-8">Stand: {new Date().getFullYear()} – Platzhalter, noch nicht rechtskräftig</p>
 
         <h2>1. Verantwortliche Stelle</h2>
         <p>skillXchange ist verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Plattform.</p>

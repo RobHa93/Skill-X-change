@@ -45,7 +45,7 @@ export default function AdminLayout() {
             </div>
           </nav>
 
-          <main className="flex-1 min-w-0">
+          <main id="main" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
             <Outlet />
           </main>
         </div>

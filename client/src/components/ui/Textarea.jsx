@@ -22,7 +22,7 @@ const Textarea = forwardRef(function Textarea({ label, error, hint, className = 
         {...props}
       />
       {error && <p id={`${inputId}-error`} className="text-sm text-red-600">{error}</p>}
-      {hint && !error && <p id={`${inputId}-hint`} className="text-sm text-gray-500">{hint}</p>}
+      {hint && !error && <p id={`${inputId}-hint`} className="text-sm text-gray-600">{hint}</p>}
     </div>
   )
 })

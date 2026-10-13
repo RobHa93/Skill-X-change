@@ -31,7 +31,7 @@ export default function AuthShell({ title, subtitle, children, footer, wide = fa
         </div>
       </main>
 
-      <footer className="pb-6 text-center text-xs text-gray-500 space-x-4">
+      <footer className="pb-6 text-center text-xs text-gray-600 space-x-4">
         <Link to="/terms" className="hover:text-ink">AGB</Link>
         <Link to="/privacy" className="hover:text-ink">Datenschutz</Link>
       </footer>

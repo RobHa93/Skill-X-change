@@ -9,7 +9,7 @@ export default function TermsPage() {
       </Link>
       <div className="card p-6 sm:p-10 legal">
         <h1 className="text-3xl font-bold text-ink mb-6">Allgemeine Geschäftsbedingungen (AGB)</h1>
-        <p className="text-sm text-gray-500 mb-8">Stand: {new Date().getFullYear()} – Platzhalter, noch nicht rechtskräftig</p>
+        <p className="text-sm text-gray-600 mb-8">Stand: {new Date().getFullYear()} – Platzhalter, noch nicht rechtskräftig</p>
 
         <h2>1. Geltungsbereich</h2>
         <p>Diese Allgemeinen Geschäftsbedingungen gelten für die Nutzung der Plattform skillXchange. Durch die Registrierung und Nutzung der Plattform akzeptiert der Nutzer diese AGB.</p>

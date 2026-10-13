@@ -193,7 +193,7 @@ export default function ListingsPage() {
       <div className="rounded-2xl bg-white ring-1 ring-primary-100 p-3 sm:p-4 mb-6 space-y-3">
         <form onSubmit={handleSearch} className="flex gap-2" role="search">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" aria-hidden="true" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" aria-hidden="true" />
             <input
               type="search"
               value={localSearch}

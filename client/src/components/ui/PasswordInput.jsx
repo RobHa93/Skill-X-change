@@ -43,7 +43,7 @@ const PasswordInput = forwardRef(function PasswordInput(
         <button
           type="button"
           onClick={() => setVisible(v => !v)}
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-gray-500 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-gray-600 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           aria-label={visible ? 'Passwort verbergen' : 'Passwort anzeigen'}
           aria-pressed={visible}
           aria-controls={inputId}
@@ -52,13 +52,13 @@ const PasswordInput = forwardRef(function PasswordInput(
         </button>
       </div>
       {error && <p id={`${inputId}-error`} className="text-sm text-red-600">{error}</p>}
-      {hint && !error && <p id={`${inputId}-hint`} className="text-sm text-gray-500">{hint}</p>}
+      {hint && !error && <p id={`${inputId}-hint`} className="text-sm text-gray-600">{hint}</p>}
       {showRules && (
         <ul id={`${inputId}-rules`} className="flex flex-wrap gap-x-4 gap-y-1 pt-0.5 text-xs" aria-label="Passwortregeln">
           {PASSWORD_RULES.map(rule => {
             const ok = rule.test(value)
             return (
-              <li key={rule.label} className={cn('flex items-center gap-1', ok ? 'text-primary-700' : 'text-gray-500')}>
+              <li key={rule.label} className={cn('flex items-center gap-1', ok ? 'text-primary-700' : 'text-gray-600')}>
                 {ok ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <X className="h-3.5 w-3.5" aria-hidden="true" />}
                 {rule.label}
                 <span className="sr-only">{ok ? '(erfüllt)' : '(noch nicht erfüllt)'}</span>

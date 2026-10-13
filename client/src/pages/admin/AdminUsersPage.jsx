@@ -54,7 +54,7 @@ export default function AdminUsersPage() {
       </div>
 
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
         <input
           type="search"
           value={searchInput}
@@ -84,8 +84,8 @@ export default function AdminUsersPage() {
                 <tr key={user.id} className={`hover:bg-gray-50 ${user.isBlocked ? 'opacity-60' : ''}`}>
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink">{user.displayName}</p>
-                    <p className="text-gray-500 text-xs">{user.email}</p>
-                    {user.businessName && <p className="text-gray-500 text-xs">{user.businessName}</p>}
+                    <p className="text-gray-600 text-xs">{user.email}</p>
+                    {user.businessName && <p className="text-gray-600 text-xs">{user.businessName}</p>}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`badge ${
@@ -96,7 +96,7 @@ export default function AdminUsersPage() {
                       {isAdminUser(user) ? 'Admin' : user.userType === 'business' ? 'Gewerbe' : 'Privat'}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-500">{formatDate(user.createdAt)}</td>
+                  <td className="px-4 py-3 text-gray-600">{formatDate(user.createdAt)}</td>
                   <td className="px-4 py-3">
                     {user.isBlocked ? (
                       <span className="badge bg-red-50 text-red-600 border border-red-200">Gesperrt</span>
@@ -143,7 +143,7 @@ export default function AdminUsersPage() {
           </table>
         </div>
         {users.length === 0 && (
-          <p className="px-4 py-10 text-center text-sm text-gray-500">Keine Benutzer gefunden.</p>
+          <p className="px-4 py-10 text-center text-sm text-gray-600">Keine Benutzer gefunden.</p>
         )}
       </div>
 

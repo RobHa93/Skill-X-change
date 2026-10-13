@@ -36,7 +36,7 @@ export default function DashboardPage() {
       {/* Welcome */}
       <div>
         <h1 className="text-3xl text-ink">Hallo {user?.firstName}</h1>
-        <p className="text-gray-500 mt-1">
+        <p className="text-gray-600 mt-1">
           {user?.userType === 'business'
             ? `Gewerbliches Konto${user.businessName ? ` – ${user.businessName}` : ''}`
             : 'Privates Konto'}
@@ -55,7 +55,7 @@ export default function DashboardPage() {
               <Icon className="h-5 w-5" />
             </div>
             <div className="font-display text-3xl font-semibold text-ink tabular-nums">{value}</div>
-            <div className="text-sm text-gray-500">{label}</div>
+            <div className="text-sm text-gray-600">{label}</div>
           </div>
         ))}
       </div>
@@ -71,9 +71,9 @@ export default function DashboardPage() {
               <h3 className="font-semibold text-ink group-hover:text-primary-600 transition-colors">
                 Neues Inserat erstellen
               </h3>
-              <p className="text-sm text-gray-500">Dienstleistung oder Vermietung anbieten</p>
+              <p className="text-sm text-gray-600">Dienstleistung oder Vermietung anbieten</p>
             </div>
-            <ArrowRight className="h-5 w-5 text-gray-500 ml-auto group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="h-5 w-5 text-gray-600 ml-auto group-hover:translate-x-1 transition-transform" />
           </div>
         </Link>
 
@@ -86,9 +86,9 @@ export default function DashboardPage() {
               <h3 className="font-semibold text-ink group-hover:text-primary-600 transition-colors">
                 Inserate verwalten
               </h3>
-              <p className="text-sm text-gray-500">{listings.length} Inserat{listings.length !== 1 ? 'e' : ''}</p>
+              <p className="text-sm text-gray-600">{listings.length} Inserat{listings.length !== 1 ? 'e' : ''}</p>
             </div>
-            <ArrowRight className="h-5 w-5 text-gray-500 ml-auto group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="h-5 w-5 text-gray-600 ml-auto group-hover:translate-x-1 transition-transform" />
           </div>
         </Link>
       </div>
@@ -109,7 +109,7 @@ export default function DashboardPage() {
               <div key={listing.id} className="px-6 py-4 flex items-center gap-4">
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-ink truncate">{listing.title}</p>
-                  <p className="text-sm text-gray-500">{getCantonNames(listing.availableInCantons) || listing.location}</p>
+                  <p className="text-sm text-gray-600">{getCantonNames(listing.availableInCantons) || listing.location}</p>
                 </div>
                 <span className={`badge ${getListingStatus(listing.status).className}`}>
                   {getListingStatus(listing.status).label}
@@ -126,7 +126,7 @@ export default function DashboardPage() {
         <div className="card p-12 text-center">
           <ListPlus className="h-12 w-12 text-gray-300 mx-auto mb-4" />
           <h3 className="font-semibold text-gray-700 mb-2">Noch keine Inserate</h3>
-          <p className="text-gray-500 text-sm mb-6">Erstelle dein erstes Inserat und erreiche potenzielle Kunden.</p>
+          <p className="text-gray-600 text-sm mb-6">Erstelle dein erstes Inserat und erreiche potenzielle Kunden.</p>
           <Link to="/dashboard/listings/new" className="btn-primary">
             Erstes Inserat erstellen
           </Link>

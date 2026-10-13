@@ -67,7 +67,7 @@ export default function Dialog({ open, onClose, title, children, size = 'md', cl
             type="button"
             onClick={onClose}
             disabled={closeDisabled}
-            className="p-1.5 rounded-full text-gray-500 hover:bg-primary-50 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-40"
+            className="p-1.5 rounded-full text-gray-600 hover:bg-primary-50 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-40"
             aria-label="Schliessen"
           >
             <X className="h-5 w-5" />

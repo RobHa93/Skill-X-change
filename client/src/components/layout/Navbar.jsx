@@ -20,6 +20,13 @@ export default function Navbar() {
     `text-sm font-medium transition-colors ${isActive ? 'text-primary-700' : 'text-gray-600 hover:text-ink'}`
 
   return (
+    <>
+    <a
+      href="#main"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-primary-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+    >
+      Zum Inhalt springen
+    </a>
     <header className="sticky top-0 z-50 bg-paper/80 backdrop-blur-md border-b border-primary-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
@@ -46,7 +53,7 @@ export default function Navbar() {
                   </NavLink>
                 )}
                 <div className="flex items-center gap-2 ml-2">
-                  <span className="text-sm text-gray-500">{user.firstName}</span>
+                  <span className="text-sm text-gray-600">{user.firstName}</span>
                   <button
                     onClick={handleLogout}
                     className="text-sm text-red-700 py-1.5 px-3 flex items-center gap-1.5"
@@ -112,5 +119,6 @@ export default function Navbar() {
         </div>
       )}
     </header>
+    </>
   )
 }

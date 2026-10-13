@@ -111,7 +111,7 @@ export default function ContactModal({ listing, onClose }) {
               data-autofocus={focusMessage || undefined}
             />
 
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-600">
               Deine Nachricht geht per E-Mail an den Anbieter. Abwicklung und Zahlung erfolgen direkt zwischen euch –
               skillXchange ist kein Vertragspartner.
             </p>

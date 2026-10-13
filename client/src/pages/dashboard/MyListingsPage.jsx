@@ -94,7 +94,7 @@ export default function MyListingsPage() {
         <div className="card p-12 text-center">
           <ListPlus className="h-12 w-12 text-gray-300 mx-auto mb-4" />
           <h3 className="font-semibold text-gray-700 mb-2">Keine Inserate vorhanden</h3>
-          <p className="text-gray-500 text-sm mb-6">Erstelle dein erstes Inserat.</p>
+          <p className="text-gray-600 text-sm mb-6">Erstelle dein erstes Inserat.</p>
           <Link to="/dashboard/listings/new" className="btn-primary">Inserat erstellen</Link>
         </div>
       ) : (
@@ -109,13 +109,13 @@ export default function MyListingsPage() {
                     {getListingStatus(listing.status).label}
                   </span>
                 </div>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-600">
                   {listing.type === 'service' ? 'Dienstleistung' : 'Vermietung'} ·{' '}
                   {getCategoryLabel(listing.category, listing.type)} ·{' '}
                   {formatPrice(listing.price, listing.priceType)} ·{' '}
                   {getCantonNames(listing.availableInCantons) || listing.location}
                 </p>
-                <p className="text-xs text-gray-500 mt-1">Erstellt {formatDate(listing.createdAt)}</p>
+                <p className="text-xs text-gray-600 mt-1">Erstellt {formatDate(listing.createdAt)}</p>
               </div>
 
               <div className="flex items-center gap-2 flex-shrink-0">

@@ -27,7 +27,7 @@ const Select = forwardRef(function Select({ label, error, hint, options = [], pl
         ))}
       </select>
       {error && <p id={`${selectId}-error`} className="text-sm text-red-600">{error}</p>}
-      {hint && !error && <p id={`${selectId}-hint`} className="text-sm text-gray-500">{hint}</p>}
+      {hint && !error && <p id={`${selectId}-hint`} className="text-sm text-gray-600">{hint}</p>}
     </div>
   )
 })

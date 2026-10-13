@@ -278,7 +278,7 @@ export default function ListingFormPage() {
             <h2 className="font-semibold text-ink border-b border-primary-100 pb-3">Verfügbarkeit</h2>
             <div>
               <p className="label mb-2">Verfügbar in Kanton(en)</p>
-              <p className="text-xs text-gray-500 mb-3">
+              <p className="text-xs text-gray-600 mb-3">
                 Wähle alle Kantone, in denen du dein Angebot anbietest.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
@@ -299,7 +299,7 @@ export default function ListingFormPage() {
                         onChange={() => toggleCanton(canton.code)}
                         className="sr-only"
                       />
-                      <span className="w-7 font-mono text-xs text-gray-500">{canton.code}</span>
+                      <span className="w-7 font-mono text-xs text-gray-600">{canton.code}</span>
                       <span className="truncate">{canton.name}</span>
                     </label>
                   )

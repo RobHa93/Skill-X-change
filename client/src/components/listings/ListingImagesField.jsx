@@ -108,7 +108,7 @@ export default function ListingImagesField({ listingId, images = [], onImagesCha
             <div className="h-1.5 w-full rounded-full bg-primary-100 overflow-hidden">
               <div className="h-full bg-primary-600 transition-all" style={{ width: `${u.progress}%` }} />
             </div>
-            <span className="text-[11px] text-gray-500">{u.progress < 100 ? `${u.progress} %` : 'wird gespeichert…'}</span>
+            <span className="text-[11px] text-gray-600">{u.progress < 100 ? `${u.progress} %` : 'wird gespeichert…'}</span>
           </div>
         ))}
 
@@ -133,7 +133,7 @@ export default function ListingImagesField({ listingId, images = [], onImagesCha
         onChange={e => { handleFiles(e.target.files); e.target.value = '' }}
       />
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-gray-600">
         Bis zu {MAX_IMAGES} Bilder (JPG, PNG, WebP). Bilder werden automatisch verkleinert; Standort- und Kameradaten werden entfernt.
       </p>
       {errors.map(err => <p key={err} className="text-sm text-red-600">{err}</p>)}

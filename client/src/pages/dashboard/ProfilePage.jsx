@@ -117,16 +117,16 @@ export default function ProfilePage() {
                 placeholder="Kanton wählen…"
               />
             </div>
-            <p className="text-xs text-gray-500 -mt-2">
+            <p className="text-xs text-gray-600 -mt-2">
               Öffentlich sichtbar ist nur dein Kanton, nicht dein genauer Wohnort.
             </p>
 
             <Input label="Telefon (optional)" type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="+41 79 123 45 67" />
 
             <div className="pt-2">
-              <p className="text-sm text-gray-500 mb-1">E-Mail-Adresse</p>
+              <p className="text-sm text-gray-600 mb-1">E-Mail-Adresse</p>
               <p className="text-sm font-medium text-gray-800 bg-gray-50 px-3 py-2 rounded-lg border border-primary-100">{user?.email}</p>
-              <p className="text-xs text-gray-500 mt-1">E-Mail kann nicht geändert werden.</p>
+              <p className="text-xs text-gray-600 mt-1">E-Mail kann nicht geändert werden.</p>
             </div>
           </div>
 

@@ -197,7 +197,7 @@ export default function LandingPage() {
                   <div key={label}>
                     <dt className="sr-only">{label}</dt>
                     <dd className="font-display text-3xl font-semibold text-ink tabular-nums leading-none">{value}</dd>
-                    <dd className="text-sm text-gray-500 mt-1.5">{label}</dd>
+                    <dd className="text-sm text-gray-600 mt-1.5">{label}</dd>
                   </div>
                 ))}
               </dl>
@@ -222,7 +222,7 @@ export default function LandingPage() {
                     </span>
                     <span className="leading-tight">
                       <span className="block text-sm font-semibold text-ink">Direkter Kontakt</span>
-                      <span className="block text-xs text-gray-500">Ohne Zwischenhändler</span>
+                      <span className="block text-xs text-gray-600">Ohne Zwischenhändler</span>
                     </span>
                   </div>
                 </div>
@@ -235,7 +235,7 @@ export default function LandingPage() {
                     </span>
                     <span className="leading-tight">
                       <span className="block text-sm font-semibold text-ink">{categoryCount} Kategorien</span>
-                      <span className="block text-xs text-gray-500">Von Garten bis IT-Hilfe</span>
+                      <span className="block text-xs text-gray-600">Von Garten bis IT-Hilfe</span>
                     </span>
                   </div>
                 </div>

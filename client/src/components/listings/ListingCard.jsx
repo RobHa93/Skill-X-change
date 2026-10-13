@@ -47,7 +47,7 @@ export default function ListingCard({ listing }) {
       </div>
 
       <div className="flex-1 min-w-0 p-3.5 sm:p-4 flex flex-col">
-        <p className="text-xs text-gray-500 truncate">
+        <p className="text-xs text-gray-600 truncate">
           {getListingTypeLabel(listing.type)} · {getCategoryLabel(listing.category, listing.type)}
         </p>
 
@@ -62,7 +62,7 @@ export default function ListingCard({ listing }) {
         <div className="mt-auto pt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
           {locationLabel && (
             <span className="inline-flex items-center gap-1 min-w-0">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-500" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-600" aria-hidden="true" />
               <span className="truncate">{locationLabel}</span>
             </span>
           )}

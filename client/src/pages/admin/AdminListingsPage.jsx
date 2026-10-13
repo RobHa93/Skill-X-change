@@ -108,7 +108,7 @@ export default function AdminListingsPage() {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
           <input
             type="search"
             value={searchInput}
@@ -150,7 +150,7 @@ export default function AdminListingsPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500">{getCantonNames(listing.availableInCantons) || listing.location}</p>
+                    <p className="text-xs text-gray-600">{getCantonNames(listing.availableInCantons) || listing.location}</p>
                   </td>
                   <td className="px-4 py-3">
                     <span className={listing.type === 'service' ? 'badge-service' : 'badge-rental'}>
@@ -163,7 +163,7 @@ export default function AdminListingsPage() {
                       {getListingStatus(listing.status).label}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-500">{formatDate(listing.createdAt)}</td>
+                  <td className="px-4 py-3 text-gray-600">{formatDate(listing.createdAt)}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1.5">
                       <Link to={`/listings/${listing.id}`} className="btn-ghost p-1.5" title="Vorschau">
@@ -210,7 +210,7 @@ export default function AdminListingsPage() {
           </table>
         </div>
         {listings.length === 0 && (
-          <p className="px-4 py-10 text-center text-sm text-gray-500">Keine Inserate gefunden.</p>
+          <p className="px-4 py-10 text-center text-sm text-gray-600">Keine Inserate gefunden.</p>
         )}
       </div>
 

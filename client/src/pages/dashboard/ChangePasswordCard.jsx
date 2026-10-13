@@ -75,7 +75,7 @@ export default function ChangePasswordCard() {
           autoComplete="new-password"
         />
       </div>
-      <p className="text-xs text-gray-500">Nach der Änderung wirst du auf allen anderen Geräten abgemeldet.</p>
+      <p className="text-xs text-gray-600">Nach der Änderung wirst du auf allen anderen Geräten abgemeldet.</p>
       <div className="flex justify-end">
         <Button type="submit" loading={loading} disabled={!form.currentPassword || !form.newPassword}>
           Passwort ändern

@@ -35,7 +35,7 @@ export default function VerifyEmailPage() {
           {state.status === 'loading' && (
             <>
               <LoadingSpinner />
-              <p className="text-gray-500 text-sm mt-2">E-Mail-Adresse wird bestätigt…</p>
+              <p className="text-gray-600 text-sm mt-2">E-Mail-Adresse wird bestätigt…</p>
             </>
           )}
 
@@ -45,7 +45,7 @@ export default function VerifyEmailPage() {
                 <CheckCircle className="h-8 w-8 text-primary-700" />
               </div>
               <h1 className="text-2xl text-ink mb-2">E-Mail bestätigt</h1>
-              <p className="text-gray-500 text-sm mb-6">Du kannst jetzt Inserate veröffentlichen.</p>
+              <p className="text-gray-600 text-sm mb-6">Du kannst jetzt Inserate veröffentlichen.</p>
               <Link to={user ? '/dashboard/listings/new' : '/login'} className="btn-primary">
                 {user ? 'Erstes Inserat erstellen' : 'Zum Login'}
               </Link>
@@ -58,7 +58,7 @@ export default function VerifyEmailPage() {
                 <XCircle className="h-8 w-8 text-red-600" />
               </div>
               <h1 className="text-2xl text-ink mb-2">Bestätigung fehlgeschlagen</h1>
-              <p className="text-gray-500 text-sm mb-6">{state.message}</p>
+              <p className="text-gray-600 text-sm mb-6">{state.message}</p>
               <Link to={user ? '/dashboard' : '/login'} className="btn-secondary">
                 {user ? 'Zum Dashboard – neuen Link anfordern' : 'Zum Login'}
               </Link>
