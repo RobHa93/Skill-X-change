@@ -12,7 +12,7 @@ export default function ListingGallery({ images = [], title }) {
         <img src={current.url} alt={`${title} – Bild ${active + 1} von ${images.length}`} className="h-full w-full object-contain" />
       </div>
       {images.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           {images.map((img, index) => (
             <button
               key={img.id}

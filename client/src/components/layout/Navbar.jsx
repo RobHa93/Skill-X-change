@@ -77,7 +77,7 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-gray-100 bg-white">
+        <div className="md:hidden border-t border-primary-100 bg-white">
           <div className="px-4 py-3 space-y-1">
             <Link to="/listings" className="block py-2.5 text-sm font-medium text-gray-700 hover:text-primary-600" onClick={() => setMenuOpen(false)}>
               Inserate

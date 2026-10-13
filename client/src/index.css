@@ -89,6 +89,15 @@
     @apply list-disc pl-5 space-y-1.5 mb-3 text-gray-700 max-w-prose;
   }
 
+  /* Horizontal wischbare Leisten ohne sichtbaren Scrollbalken */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Scroll-Reveal: wird von <Reveal> gesteuert */
   .reveal {
     opacity: 0;

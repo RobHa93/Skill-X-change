@@ -8,7 +8,7 @@ export default function PrivacyPage() {
         <ArrowLeft className="h-4 w-4" />Zurück zur Startseite
       </Link>
       <div className="card p-6 sm:p-10 legal">
-        <h1 className="text-3xl font-bold text-gray-900 mb-6">Datenschutzerklärung</h1>
+        <h1 className="text-3xl font-bold text-ink mb-6">Datenschutzerklärung</h1>
         <p className="text-sm text-gray-500 mb-8">Stand: {new Date().getFullYear()} – Platzhalter, noch nicht rechtskräftig</p>
 
         <h2>1. Verantwortliche Stelle</h2>

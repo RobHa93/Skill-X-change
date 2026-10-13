@@ -170,7 +170,7 @@ export default function ListingFormPage() {
         <Link to="/dashboard/listings" className="btn-ghost p-2">
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-3xl text-ink">
           {isEdit ? 'Inserat bearbeiten' : 'Neues Inserat erstellen'}
         </h1>
       </div>
@@ -184,7 +184,7 @@ export default function ListingFormPage() {
         <div className="space-y-6">
           {/* Basic info */}
           <div className="card p-6 space-y-5">
-            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Grundinformationen</h2>
+            <h2 className="font-semibold text-ink border-b border-primary-100 pb-3">Grundinformationen</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Select
@@ -229,7 +229,7 @@ export default function ListingFormPage() {
 
           {/* Bilder */}
           <div className="card p-6 space-y-4">
-            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Bilder</h2>
+            <h2 className="font-semibold text-ink border-b border-primary-100 pb-3">Bilder</h2>
             <ListingImagesField
               listingId={isEdit ? id : null}
               images={images}
@@ -241,7 +241,7 @@ export default function ListingFormPage() {
 
           {/* Price & Fulfillment */}
           <div className="card p-6 space-y-5">
-            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Preis & Abwicklung</h2>
+            <h2 className="font-semibold text-ink border-b border-primary-100 pb-3">Preis & Abwicklung</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
@@ -275,7 +275,7 @@ export default function ListingFormPage() {
 
           {/* Available Cantons */}
           <div className="card p-6 space-y-4">
-            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Verfügbarkeit</h2>
+            <h2 className="font-semibold text-ink border-b border-primary-100 pb-3">Verfügbarkeit</h2>
             <div>
               <p className="label mb-2">Verfügbar in Kanton(en)</p>
               <p className="text-xs text-gray-500 mb-3">
@@ -290,7 +290,7 @@ export default function ListingFormPage() {
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer text-sm transition-colors select-none ${
                         selected
                           ? 'bg-primary-50 border-primary-400 text-primary-700 font-medium'
-                          : 'border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50'
+                          : 'border-primary-100 text-gray-600 hover:border-gray-300 hover:bg-gray-50'
                       }`}
                     >
                       <input
@@ -313,7 +313,7 @@ export default function ListingFormPage() {
 
           {/* Contact */}
           <div className="card p-6 space-y-5">
-            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Kontaktangaben</h2>
+            <h2 className="font-semibold text-ink border-b border-primary-100 pb-3">Kontaktangaben</h2>
             <p className="text-sm text-gray-600">
               Anfragen über das Kontaktformular erhältst du an deine Konto-E-Mail
               {user?.email && <> <strong className="font-medium text-gray-800">{user.email}</strong></>}.
@@ -335,7 +335,7 @@ export default function ListingFormPage() {
           {/* Status (edit only) */}
           {isEdit && (
             <div className="card p-6">
-              <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3 mb-4">Status</h2>
+              <h2 className="font-semibold text-ink border-b border-primary-100 pb-3 mb-4">Status</h2>
               {form.status === 'suspended' ? (
                 <Alert
                   type="warning"

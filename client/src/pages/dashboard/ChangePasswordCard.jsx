@@ -45,7 +45,7 @@ export default function ChangePasswordCard() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="card p-6 space-y-5">
-      <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Passwort ändern</h2>
+      <h2 className="font-semibold text-ink border-b border-primary-100 pb-3">Passwort ändern</h2>
       {error && <Alert type="error" message={error} dismissible />}
       {success && <Alert type="success" message={success} dismissible />}
       <Input

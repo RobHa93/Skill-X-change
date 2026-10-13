@@ -104,7 +104,7 @@ export default function AdminListingsPage() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold text-gray-900">Inserate ({total})</h2>
+      <h2 className="text-2xl text-ink">Inserate ({total})</h2>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1 max-w-sm">
@@ -129,7 +129,7 @@ export default function AdminListingsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-100 text-left">
+              <tr className="bg-paper border-b border-primary-100 text-left">
                 <th className="px-4 py-3 font-medium text-gray-600">Titel</th>
                 <th className="px-4 py-3 font-medium text-gray-600">Typ</th>
                 <th className="px-4 py-3 font-medium text-gray-600">Preis</th>
@@ -138,12 +138,12 @@ export default function AdminListingsPage() {
                 <th className="px-4 py-3 font-medium text-gray-600">Aktionen</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-primary-100">
               {listings.map(listing => (
                 <tr key={listing.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <p className="font-medium text-gray-900 truncate max-w-[180px]">{listing.title}</p>
+                      <p className="font-medium text-ink truncate max-w-[180px]">{listing.title}</p>
                       {listing.isPromoted && (
                         <span className="badge-promoted inline-flex items-center gap-0.5 flex-shrink-0">
                           <TrendingUp className="h-3 w-3" />

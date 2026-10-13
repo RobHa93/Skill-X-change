@@ -4,7 +4,7 @@ import { CheckCircle, XCircle } from 'lucide-react'
 import { authService } from '../services/auth.service'
 import { useAuth } from '../context/AuthContext'
 import { getErrorMessage } from '../utils/helpers'
-import BrandIcon from '../components/shared/BrandIcon'
+import AuthShell from '../components/layout/AuthShell'
 import LoadingSpinner from '../components/shared/LoadingSpinner'
 
 export default function VerifyEmailPage() {
@@ -30,16 +30,8 @@ export default function VerifyEmailPage() {
   }, [state.status, user, updateUser])
 
   return (
-    <div className="min-h-screen bg-paper flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 text-primary-600 font-bold text-2xl">
-            <BrandIcon className="h-9 w-9" />
-            skillXchange
-          </Link>
-        </div>
-
-        <div className="card p-8 text-center">
+    <AuthShell>
+        <div className="text-center" aria-live="polite">
           {state.status === 'loading' && (
             <>
               <LoadingSpinner />
@@ -49,10 +41,10 @@ export default function VerifyEmailPage() {
 
           {state.status === 'success' && (
             <>
-              <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-5">
-                <CheckCircle className="h-8 w-8 text-green-600" />
+              <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-primary-100 mb-5">
+                <CheckCircle className="h-8 w-8 text-primary-700" />
               </div>
-              <h1 className="text-xl font-bold text-gray-900 mb-2">E-Mail bestätigt</h1>
+              <h1 className="text-2xl text-ink mb-2">E-Mail bestätigt</h1>
               <p className="text-gray-500 text-sm mb-6">Du kannst jetzt Inserate veröffentlichen.</p>
               <Link to={user ? '/dashboard/listings/new' : '/login'} className="btn-primary">
                 {user ? 'Erstes Inserat erstellen' : 'Zum Login'}
@@ -65,7 +57,7 @@ export default function VerifyEmailPage() {
               <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-5">
                 <XCircle className="h-8 w-8 text-red-600" />
               </div>
-              <h1 className="text-xl font-bold text-gray-900 mb-2">Bestätigung fehlgeschlagen</h1>
+              <h1 className="text-2xl text-ink mb-2">Bestätigung fehlgeschlagen</h1>
               <p className="text-gray-500 text-sm mb-6">{state.message}</p>
               <Link to={user ? '/dashboard' : '/login'} className="btn-secondary">
                 {user ? 'Zum Dashboard – neuen Link anfordern' : 'Zum Login'}
@@ -73,7 +65,6 @@ export default function VerifyEmailPage() {
             </>
           )}
         </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }

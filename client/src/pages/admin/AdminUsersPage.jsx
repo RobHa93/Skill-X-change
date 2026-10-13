@@ -50,7 +50,7 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-gray-900">Benutzer ({total})</h2>
+        <h2 className="text-2xl text-ink">Benutzer ({total})</h2>
       </div>
 
       <div className="relative max-w-sm">
@@ -71,7 +71,7 @@ export default function AdminUsersPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-100 text-left">
+              <tr className="bg-paper border-b border-primary-100 text-left">
                 <th className="px-4 py-3 font-medium text-gray-600">Name / E-Mail</th>
                 <th className="px-4 py-3 font-medium text-gray-600">Typ</th>
                 <th className="px-4 py-3 font-medium text-gray-600">Registriert</th>
@@ -79,19 +79,19 @@ export default function AdminUsersPage() {
                 <th className="px-4 py-3 font-medium text-gray-600">Aktionen</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-primary-100">
               {users.map(user => (
                 <tr key={user.id} className={`hover:bg-gray-50 ${user.isBlocked ? 'opacity-60' : ''}`}>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-gray-900">{user.displayName}</p>
+                    <p className="font-medium text-ink">{user.displayName}</p>
                     <p className="text-gray-500 text-xs">{user.email}</p>
                     {user.businessName && <p className="text-gray-500 text-xs">{user.businessName}</p>}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`badge ${
-                      isAdminUser(user) ? 'bg-red-50 text-red-700 border border-red-200' :
+                      isAdminUser(user) ? 'bg-primary-50 text-primary-800 border border-primary-200' :
                       user.userType === 'business' ? 'badge-business border' :
-                      'bg-gray-100 text-gray-600 border border-gray-200'
+                      'bg-gray-100 text-gray-600 border border-primary-100'
                     }`}>
                       {isAdminUser(user) ? 'Admin' : user.userType === 'business' ? 'Gewerbe' : 'Privat'}
                     </span>
@@ -112,13 +112,15 @@ export default function AdminUsersPage() {
                       {!isAdminUser(user) && (
                         <>
                           <Button
-                            variant={user.isBlocked ? 'success' : 'danger'}
+                            variant="secondary"
                             size="sm"
                             onClick={() => toggleBlock(user)}
                             loading={actionLoading === user.id + '-block'}
                             title={user.isBlocked ? 'Entsperren' : 'Sperren'}
+                            className={user.isBlocked ? '' : 'text-red-700 hover:border-red-300 hover:bg-red-50'}
                           >
-                            {user.isBlocked ? <ShieldOff className="h-3.5 w-3.5" /> : <Shield className="h-3.5 w-3.5" />}
+                            {user.isBlocked ? <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Shield className="h-3.5 w-3.5" aria-hidden="true" />}
+                            {user.isBlocked ? 'Entsperren' : 'Sperren'}
                           </Button>
                           {user.userType === 'business' && (
                             <Button

@@ -81,7 +81,7 @@ export default function MyListingsPage() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Meine Inserate</h1>
+        <h1 className="text-3xl text-ink">Meine Inserate</h1>
         <Link to="/dashboard/listings/new" className="btn-primary gap-2">
           <ListPlus className="h-4 w-4" />
           Neues Inserat
@@ -98,12 +98,12 @@ export default function MyListingsPage() {
           <Link to="/dashboard/listings/new" className="btn-primary">Inserat erstellen</Link>
         </div>
       ) : (
-        <div className="card divide-y divide-gray-100">
+        <div className="card divide-y divide-primary-100">
           {listings.map(listing => (
             <div key={listing.id} className="p-5 flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <h3 className="font-semibold text-gray-900 truncate">{listing.title}</h3>
+                  <h3 className="font-semibold text-ink truncate">{listing.title}</h3>
                   {listing.isPromoted && <span className="badge-promoted"><TrendingUp className="h-3 w-3" /> Boost</span>}
                   <span className={`badge ${getListingStatus(listing.status).className}`}>
                     {getListingStatus(listing.status).label}

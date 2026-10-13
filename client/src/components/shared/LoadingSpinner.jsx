@@ -3,7 +3,7 @@ export default function LoadingSpinner({ fullPage = false, size = 'md' }) {
 
   const spinner = (
     <div
-      className={`${sizes[size]} animate-spin rounded-full border-2 border-gray-200 border-t-primary-600`}
+      className={`${sizes[size]} animate-spin rounded-full border-2 border-primary-100 border-t-primary-600`}
       role="status"
       aria-label="Lädt..."
     />

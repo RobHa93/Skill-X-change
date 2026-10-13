@@ -72,7 +72,7 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Profil verwalten</h1>
+      <h1 className="text-3xl text-ink">Profil verwalten</h1>
 
       {error && <Alert type="error" message={error} dismissible />}
       {success && <Alert type="success" message={success} dismissible />}
@@ -80,7 +80,7 @@ export default function ProfilePage() {
       <form onSubmit={handleSubmit} noValidate>
         <div className="space-y-6">
           <div className="card p-6 space-y-5">
-            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Persönliche Angaben</h2>
+            <h2 className="font-semibold text-ink border-b border-primary-100 pb-3">Persönliche Angaben</h2>
 
             <div className="grid grid-cols-2 gap-4">
               <Input label="Vorname" name="firstName" value={form.firstName} onChange={handleChange} />
@@ -125,7 +125,7 @@ export default function ProfilePage() {
 
             <div className="pt-2">
               <p className="text-sm text-gray-500 mb-1">E-Mail-Adresse</p>
-              <p className="text-sm font-medium text-gray-800 bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">{user?.email}</p>
+              <p className="text-sm font-medium text-gray-800 bg-gray-50 px-3 py-2 rounded-lg border border-primary-100">{user?.email}</p>
               <p className="text-xs text-gray-500 mt-1">E-Mail kann nicht geändert werden.</p>
             </div>
           </div>

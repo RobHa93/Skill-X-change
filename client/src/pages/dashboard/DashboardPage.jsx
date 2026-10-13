@@ -25,9 +25,9 @@ export default function DashboardPage() {
   const promotedCount = listings.filter(l => l.isPromoted).length
 
   const stats = [
-    { label: 'Aktive Inserate', value: activeCount, icon: CheckCircle, color: 'text-green-600 bg-green-50' },
+    { label: 'Aktive Inserate', value: activeCount, icon: CheckCircle, color: 'text-primary-700 bg-primary-50' },
     { label: 'Inaktive Inserate', value: inactiveCount, icon: Clock, color: 'text-gray-600 bg-gray-100' },
-    { label: 'Geboostet', value: promotedCount, icon: TrendingUp, color: 'text-amber-600 bg-amber-50' },
+    { label: 'Empfohlen', value: promotedCount, icon: TrendingUp, color: 'text-accent-700 bg-accent-50' },
     { label: 'Gesamt', value: listings.length, icon: List, color: 'text-primary-600 bg-primary-50' },
   ]
 
@@ -35,9 +35,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       {/* Welcome */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">
-          Hallo, {user?.firstName}! 👋
-        </h1>
+        <h1 className="text-3xl text-ink">Hallo {user?.firstName}</h1>
         <p className="text-gray-500 mt-1">
           {user?.userType === 'business'
             ? `Gewerbliches Konto${user.businessName ? ` – ${user.businessName}` : ''}`
@@ -56,7 +54,7 @@ export default function DashboardPage() {
             <div className={`inline-flex p-2 rounded-lg ${color} mb-3`}>
               <Icon className="h-5 w-5" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{value}</div>
+            <div className="font-display text-3xl font-semibold text-ink tabular-nums">{value}</div>
             <div className="text-sm text-gray-500">{label}</div>
           </div>
         ))}
@@ -70,7 +68,7 @@ export default function DashboardPage() {
               <ListPlus className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
+              <h3 className="font-semibold text-ink group-hover:text-primary-600 transition-colors">
                 Neues Inserat erstellen
               </h3>
               <p className="text-sm text-gray-500">Dienstleistung oder Vermietung anbieten</p>
@@ -85,7 +83,7 @@ export default function DashboardPage() {
               <List className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
+              <h3 className="font-semibold text-ink group-hover:text-primary-600 transition-colors">
                 Inserate verwalten
               </h3>
               <p className="text-sm text-gray-500">{listings.length} Inserat{listings.length !== 1 ? 'e' : ''}</p>
@@ -100,17 +98,17 @@ export default function DashboardPage() {
         <LoadingSpinner />
       ) : listings.length > 0 ? (
         <div className="card">
-          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-            <h2 className="font-semibold text-gray-900">Neueste Inserate</h2>
+          <div className="px-6 py-4 border-b border-primary-100 flex items-center justify-between">
+            <h2 className="font-semibold text-ink">Neueste Inserate</h2>
             <Link to="/dashboard/listings" className="text-sm text-primary-600 hover:text-primary-700 font-medium">
               Alle anzeigen
             </Link>
           </div>
-          <div className="divide-y divide-gray-50">
+          <div className="divide-y divide-primary-100">
             {listings.slice(0, 5).map(listing => (
               <div key={listing.id} className="px-6 py-4 flex items-center gap-4">
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-gray-900 truncate">{listing.title}</p>
+                  <p className="font-medium text-ink truncate">{listing.title}</p>
                   <p className="text-sm text-gray-500">{getCantonNames(listing.availableInCantons) || listing.location}</p>
                 </div>
                 <span className={`badge ${getListingStatus(listing.status).className}`}>
