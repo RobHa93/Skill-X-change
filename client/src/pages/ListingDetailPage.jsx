@@ -1,26 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import {
-  MapPin, Calendar, BriefcaseBusiness, User, ArrowLeft,
-  TrendingUp, Shield, Phone, Mail, MessageSquare, Tag, ChevronRight,
-  Truck, MonitorSmartphone, HandshakeIcon
-} from 'lucide-react'
+import { MapPin, BriefcaseBusiness, BadgeCheck, User, ArrowLeft, TrendingUp, Phone, MessageSquare, Handshake } from 'lucide-react'
 import { listingService } from '../services/listing.service'
-import { formatPrice, formatDate, getFulfillmentLabel, getListingStatus, getCategoryLabel, publicDisplayName } from '../utils/helpers'
+import { formatPrice, formatDate, getFulfillmentLabel, getListingStatus, getCategoryLabel, getListingTypeLabel, publicDisplayName } from '../utils/helpers'
 import { useAuth } from '../context/AuthContext'
 import { getCantonName, getCantonNames } from '../utils/cantons'
-import LoadingSpinner from '../components/shared/LoadingSpinner'
 import Alert from '../components/shared/Alert'
 import ContactModal from '../components/listings/ContactModal'
 import ListingGallery from '../components/listings/ListingGallery'
-
-const FULFILLMENT_ICONS = {
-  pickup: <Truck className="h-4 w-4 text-gray-500" />,
-  delivery: <Truck className="h-4 w-4 text-gray-500" />,
-  onsite: <MapPin className="h-4 w-4 text-gray-500" />,
-  remote: <MonitorSmartphone className="h-4 w-4 text-gray-500" />,
-  by_agreement: <HandshakeIcon className="h-4 w-4 text-gray-500" />,
-}
 
 function ownerCantonLabel(owner) {
   const loc = owner?.location
@@ -58,7 +45,7 @@ export default function ListingDetailPage() {
           try {
             const { listing } = await listingService.getMyListing(id)
             const owner = listing.ownerId === user.id
-              ? { displayName: publicDisplayName(user), userType: user.userType, businessName: user.businessName, location: user.location }
+              ? { displayName: publicDisplayName(user), userType: user.userType, businessName: user.businessName, isBusinessVerified: user.isBusinessVerified, location: user.location }
               : undefined
             if (!cancelled) { setListing({ ...listing, owner }); setIsPreview(true) }
             return
@@ -79,24 +66,35 @@ export default function ListingDetailPage() {
     return () => { cancelled = true }
   }, [id, user, authLoading])
 
-  if (loading) return <LoadingSpinner fullPage />
+  if (loading) return <DetailSkeleton />
   if (error) return (
-    <div className="max-w-3xl mx-auto px-4 py-12">
-      <Alert type="error" message={error} />
-      <Link to="/listings" className="btn-secondary mt-4 inline-flex gap-2"><ArrowLeft className="h-4 w-4" />Zurück zu Inseraten</Link>
+    <div className="max-w-xl mx-auto px-4 py-20 text-center">
+      <p className="font-display italic text-5xl text-primary-300 mb-4">Hoppla</p>
+      <h1 className="text-2xl text-ink mb-2">Inserat nicht verfügbar</h1>
+      <p className="text-gray-600 mb-8">{error}</p>
+      <Link to="/listings" className="btn-primary"><ArrowLeft className="h-4 w-4" />Zu allen Inseraten</Link>
     </div>
   )
   if (!listing) return null
 
-  const isPromoted = listing.isPromoted
   const cantonLabel = ownerCantonLabel(listing.owner)
   const availableCantons = listing.availableInCantons?.length > 0
     ? getCantonNames(listing.availableInCantons)
     : null
-  const fulfillment = listing.fulfillmentType
+  const owner = listing.owner || {}
+  const isBusiness = owner.userType === 'business'
+  const images = Array.isArray(listing.images) ? listing.images.filter(i => i && typeof i === 'object') : []
+  const price = formatPrice(listing.price, listing.priceType)
+  const facts = [
+    ['Typ', getListingTypeLabel(listing.type)],
+    ['Kategorie', getCategoryLabel(listing.category, listing.type)],
+    [listing.type === 'rental' ? 'Abwicklung' : 'Durchführung', listing.fulfillmentType && getFulfillmentLabel(listing.fulfillmentType)],
+    ['Verfügbar in', availableCantons],
+    ['Inseriert am', formatDate(listing.createdAt)],
+  ].filter(([, value]) => value)
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 pb-28 lg:pb-10">
       {isPreview && (
         <div className="mb-5">
           <Alert
@@ -106,177 +104,152 @@ export default function ListingDetailPage() {
         </div>
       )}
 
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-        <Link to="/listings" className="hover:text-primary-600 flex items-center gap-1">
-          <ArrowLeft className="h-3.5 w-3.5" />Inserate
+      <nav aria-label="Brotkrümel" className="mb-5">
+        <Link to="/listings" className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-ink">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Alle Inserate
         </Link>
-        <ChevronRight className="h-3.5 w-3.5" />
-        <span className="text-gray-900 font-medium truncate">{listing.title}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main content */}
-        <div className="lg:col-span-2 space-y-5">
-          <ListingGallery images={Array.isArray(listing.images) ? listing.images.filter(i => i && typeof i === 'object') : []} title={listing.title} />
-          <div className="card p-6">
-            {/* Badges */}
-            <div className="flex items-center gap-2 flex-wrap mb-3">
-              {isPromoted && (
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
+        {/* Hauptinhalt */}
+        <article className="lg:col-span-2 space-y-6">
+          <ListingGallery images={images} title={listing.title} />
+
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="text-sm text-gray-600">
+                {getListingTypeLabel(listing.type)} · {getCategoryLabel(listing.category, listing.type)}
+              </span>
+              {listing.isPromoted && (
                 <span className="badge-promoted inline-flex items-center gap-1">
-                  <TrendingUp className="h-3 w-3" />Empfohlen
+                  <TrendingUp className="h-3 w-3" aria-hidden="true" />Empfohlen
                 </span>
               )}
-              <span className={listing.type === 'service' ? 'badge-service' : 'badge-rental'}>
-                {listing.type === 'service' ? 'Dienstleistung' : 'Vermietung'}
-              </span>
-              <span className="badge bg-gray-100 text-gray-600">{getCategoryLabel(listing.category, listing.type)}</span>
             </div>
-
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">{listing.title}</h1>
-
-            {/* Key info */}
-            <div className="flex flex-wrap gap-4 text-sm text-gray-500 mb-6">
-              {availableCantons && (
-                <span className="flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4 text-gray-500" />
-                  Verfügbar in: {availableCantons}
-                </span>
-              )}
-              {fulfillment && (
-                <span className="flex items-center gap-1.5">
-                  {FULFILLMENT_ICONS[fulfillment]}
-                  {getFulfillmentLabel(fulfillment)}
-                </span>
-              )}
-              <span className="flex items-center gap-1.5">
-                <Calendar className="h-4 w-4 text-gray-500" />
-                {formatDate(listing.createdAt)}
-              </span>
-            </div>
-
-            {/* Price */}
-            <div className="bg-primary-50 rounded-md p-4 mb-6">
-              <p className="text-sm text-primary-600 font-medium mb-1">Preis</p>
-              <p className="text-3xl font-bold text-primary-700">{formatPrice(listing.price, listing.priceType)}</p>
-            </div>
-
-            {/* Description */}
-            <div>
-              <h2 className="font-semibold text-gray-900 mb-3">Beschreibung</h2>
-              <div className="text-gray-600 leading-relaxed whitespace-pre-wrap">
-                {listing.description}
-              </div>
-            </div>
+            <h1 className="text-3xl sm:text-4xl text-ink leading-tight">{listing.title}</h1>
+            <p className="mt-3 text-2xl font-semibold text-primary-700">{price}</p>
           </div>
 
-          {/* Disclaimer */}
-          <div className="bg-amber-50 border border-amber-200 rounded-md p-4 flex items-start gap-3">
-            <Shield className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="text-sm font-medium text-amber-800 mb-1">Hinweis zur Abwicklung</p>
-              <p className="text-sm text-amber-700 leading-relaxed">
-                skillXchange vermittelt nur den Kontakt. Zahlung und Abwicklung erfolgen direkt zwischen Anbieter und Interessent.
-                Die Plattform übernimmt keine Garantie für Leistungen oder Vereinbarungen.
+          <section aria-labelledby="beschreibung" className="rounded-2xl bg-white ring-1 ring-primary-100 p-5 sm:p-7">
+            <h2 id="beschreibung" className="text-lg text-ink mb-3">Beschreibung</h2>
+            <p className="text-gray-700 leading-relaxed whitespace-pre-wrap max-w-prose">{listing.description}</p>
+
+            <h2 className="text-lg text-ink mt-8 mb-3">Auf einen Blick</h2>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+              {facts.map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 border-b border-primary-100 pb-2.5">
+                  <dt className="text-gray-600">{label}</dt>
+                  <dd className="font-medium text-ink text-right">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </article>
+
+        {/* Anbieter + Kontakt */}
+        <aside className="space-y-4 lg:sticky lg:top-24">
+          <div className="rounded-2xl bg-white ring-1 ring-primary-100 p-5 sm:p-6">
+            <h2 className="text-sm font-medium text-gray-600 mb-4">Angeboten von</h2>
+            <div className="flex items-center gap-3">
+              <div className="h-12 w-12 rounded-full bg-primary-100 text-primary-700 font-display text-lg font-semibold flex items-center justify-center shrink-0" aria-hidden="true">
+                {(isBusiness && owner.businessName ? owner.businessName : owner.displayName || '?')[0]}
+              </div>
+              <div className="min-w-0">
+                <p className="font-semibold text-ink truncate">
+                  {isBusiness && owner.businessName ? owner.businessName : owner.displayName || 'Anbieter'}
+                </p>
+                <p className="text-sm text-gray-600 inline-flex items-center gap-1">
+                  {isBusiness ? (
+                    owner.isBusinessVerified ? (
+                      <><BadgeCheck className="h-4 w-4 text-sky-700" aria-hidden="true" />Verifiziertes Gewerbe</>
+                    ) : (
+                      <><BriefcaseBusiness className="h-4 w-4" aria-hidden="true" />Gewerbe{owner.displayName ? ` · ${owner.displayName}` : ''}</>
+                    )
+                  ) : (
+                    <><User className="h-4 w-4" aria-hidden="true" />Privatperson</>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            {cantonLabel && (
+              <p className="mt-4 flex items-center gap-2 text-sm text-gray-600">
+                <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Aus dem Kanton {cantonLabel}
               </p>
-            </div>
-          </div>
-        </div>
+            )}
 
-        {/* Sidebar */}
-        <div className="space-y-5">
-          {/* Anbieter */}
-          <div className="card p-5">
-            <h2 className="font-semibold text-gray-900 mb-4">Anbieter</h2>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="h-12 w-12 rounded-full bg-primary-100 text-primary-700 font-bold text-lg flex items-center justify-center flex-shrink-0">
-                {listing.owner?.displayName?.[0] || '?'}
-              </div>
-              <div>
-                <p className="font-medium text-gray-900">{listing.owner?.displayName || 'Anbieter'}</p>
-                {listing.owner?.userType === 'business' ? (
-                  <span className="badge-business inline-flex items-center gap-1 mt-1">
-                    <BriefcaseBusiness className="h-3 w-3" />
-                    {listing.owner?.businessName || 'Gewerbe'}
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-xs text-gray-500 mt-1">
-                    <User className="h-3 w-3" />Privatperson
-                  </span>
+            {!isPreview && (
+              <div className="hidden lg:block mt-5 space-y-2">
+                <button onClick={() => setShowContact(true)} className="btn-primary w-full py-3">
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  Kontakt aufnehmen
+                </button>
+                {listing.contactPhone && (
+                  <a href={`tel:${listing.contactPhone.replace(/\s+/g, '')}`} className="btn-secondary w-full py-2.5">
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    {listing.contactPhone}
+                  </a>
                 )}
               </div>
-            </div>
-
-            {/* Nur Kanton anzeigen, nie den genauen Wohnort */}
-            {cantonLabel && (
-              <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
-                <MapPin className="h-4 w-4" />
-                Anbieter aus {cantonLabel}
-              </div>
-            )}
-
-            {/* Contact button – in der Vorschau nicht möglich, weil das Inserat nicht öffentlich ist */}
-            {!isPreview && (
-              <button
-                onClick={() => setShowContact(true)}
-                className="btn-primary w-full justify-center gap-2 py-3"
-              >
-                <MessageSquare className="h-4 w-4" />
-                Kontakt aufnehmen
-              </button>
-            )}
-
-            {listing.contactPhone && (
-              <a
-                href={`tel:${listing.contactPhone}`}
-                className="btn-secondary w-full justify-center gap-2 py-2.5 mt-2"
-              >
-                <Phone className="h-4 w-4" />
-                {listing.contactPhone}
-              </a>
             )}
           </div>
 
-          {/* Details */}
-          <div className="card p-5">
-            <h2 className="font-semibold text-gray-900 mb-3">Details</h2>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-500">Typ</span>
-                <span className="font-medium text-gray-800">{listing.type === 'service' ? 'Dienstleistung' : 'Vermietung'}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-500">Kategorie</span>
-                <span className="font-medium text-gray-800">{getCategoryLabel(listing.category, listing.type)}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-500">Anbietertyp</span>
-                <span className="font-medium text-gray-800">{listing.providerType === 'business' ? 'Gewerblich' : 'Privat'}</span>
-              </div>
-              {fulfillment && (
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-500">{listing.type === 'rental' ? 'Abwicklung' : 'Durchführung'}</span>
-                  <span className="font-medium text-gray-800">{getFulfillmentLabel(fulfillment)}</span>
-                </div>
-              )}
-              {availableCantons && (
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-gray-500 flex-shrink-0">Verfügbar in</span>
-                  <span className="font-medium text-gray-800 text-right">{availableCantons}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+          <p className="flex gap-2.5 rounded-xl bg-cream ring-1 ring-primary-100 p-4 text-sm text-gray-600">
+            <Handshake className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            <span>
+              Deine Anfrage geht per E-Mail an den Anbieter. Preis, Termin und Zahlung vereinbart ihr direkt –
+              skillXchange ist nicht Vertragspartei.
+            </span>
+          </p>
+        </aside>
       </div>
 
-      {/* Contact Modal */}
-      {showContact && (
-        <ContactModal
-          listing={listing}
-          onClose={() => setShowContact(false)}
-        />
+      {/* Mobile: Preis und Kontakt immer erreichbar */}
+      {!isPreview && (
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-primary-100 bg-white/95 backdrop-blur px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="max-w-6xl mx-auto flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-gray-600 truncate">{listing.title}</p>
+              <p className="font-semibold text-primary-700 truncate">{price}</p>
+            </div>
+            {listing.contactPhone && (
+              <a
+                href={`tel:${listing.contactPhone.replace(/\s+/g, '')}`}
+                className="btn-secondary px-3 py-2.5"
+                aria-label={`Anrufen: ${listing.contactPhone}`}
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+            <button onClick={() => setShowContact(true)} className="btn-primary py-2.5 shrink-0">
+              <MessageSquare className="h-4 w-4" aria-hidden="true" />
+              Kontakt
+            </button>
+          </div>
+        </div>
       )}
+
+      {showContact && (
+        <ContactModal listing={listing} onClose={() => setShowContact(false)} />
+      )}
+    </div>
+  )
+}
+
+function DetailSkeleton() {
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10" aria-busy="true" aria-label="Inserat wird geladen">
+      <div className="h-4 w-28 rounded bg-primary-100/70 animate-pulse mb-5" />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div className="lg:col-span-2 space-y-4">
+          <div className="aspect-[4/3] rounded-xl bg-primary-50 animate-pulse" />
+          <div className="h-8 w-3/4 rounded bg-primary-100/70 animate-pulse" />
+          <div className="h-6 w-1/4 rounded bg-primary-50 animate-pulse" />
+        </div>
+        <div className="h-48 rounded-2xl bg-white ring-1 ring-primary-100 animate-pulse" />
+      </div>
     </div>
   )
 }

@@ -8,7 +8,7 @@ export default function ListingGallery({ images = [], title }) {
 
   return (
     <div className="space-y-3">
-      <div className="aspect-[4/3] overflow-hidden rounded-xl bg-primary-50">
+      <div className="aspect-[4/3] sm:aspect-[16/10] max-h-[30rem] w-full overflow-hidden rounded-xl bg-primary-50">
         <img src={current.url} alt={`${title} – Bild ${active + 1} von ${images.length}`} className="h-full w-full object-contain" />
       </div>
       {images.length > 1 && (
