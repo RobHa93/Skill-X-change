@@ -1,24 +1,16 @@
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { getDb } = require('../config/firebase');
 const { sendMail } = require('../config/mailer');
 const { CANTON_CODES } = require('../utils/cantons');
 const { passwordResetMail, verifyEmailMail } = require('../utils/email-templates');
+const { signToken } = require('../utils/auth-token');
 
 const SALT_ROUNDS = 12;
-const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 const RESET_TOKEN_EXPIRES_MINUTES = 30;
 const VERIFY_TOKEN_EXPIRES_HOURS = 48;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-
-// Das Token enthält bewusst keine Rolle: Berechtigungen werden pro Request aus der DB gelesen.
-// tv (tokenVersion) erlaubt es, alle bestehenden Sitzungen eines Benutzers zu beenden.
-function signToken(user) {
-  return jwt.sign({ userId: user.id, tv: user.tokenVersion ?? 0 }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
-}
 
 function safeUser(user) {
   const { passwordHash, ...rest } = user;

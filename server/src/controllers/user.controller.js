@@ -1,4 +1,10 @@
+const bcrypt = require('bcrypt');
 const { getDb } = require('../config/firebase');
+const { isAdminUser } = require('../utils/roles');
+
+const { signToken } = require('../utils/auth-token');
+
+const SALT_ROUNDS = 12;
 const { CANTON_CODES } = require('../utils/cantons');
 
 // ─── Get own profile ─────────────────────────────────────────────────────────
@@ -96,4 +102,76 @@ async function getMyListing(req, res, next) {
   }
 }
 
-module.exports = { getMe, updateMe, getMyListings, getMyListing };
+// ─── Passwort ändern ─────────────────────────────────────────────────────────
+
+// Beendet alle anderen Sitzungen (tokenVersion + 1) und gibt der aktuellen ein neues Token.
+async function changePassword(req, res, next) {
+  try {
+    const db = getDb();
+    const userRef = db.collection('users').doc(req.user.userId);
+    const user = (await userRef.get()).data();
+    const { currentPassword, newPassword } = req.body;
+
+    // 400 statt 401: ein falsches Passwort soll die laufende Sitzung nicht beenden
+    if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+      return res.status(400).json({ error: 'Das aktuelle Passwort ist falsch.' });
+    }
+    if (await bcrypt.compare(newPassword, user.passwordHash)) {
+      return res.status(400).json({ error: 'Das neue Passwort muss sich vom bisherigen unterscheiden.' });
+    }
+
+    const tokenVersion = (user.tokenVersion ?? 0) + 1;
+    await userRef.update({
+      passwordHash: await bcrypt.hash(newPassword, SALT_ROUNDS),
+      tokenVersion,
+      updatedAt: new Date().toISOString(),
+    });
+
+    const token = signToken({ ...user, tokenVersion });
+    return res.json({ message: 'Passwort geändert. Andere Geräte wurden abgemeldet.', token });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// ─── Konto löschen ───────────────────────────────────────────────────────────
+
+async function deleteAllWhere(db, collection, field, value) {
+  const snapshot = await db.collection(collection).where(field, '==', value).get();
+  const docs = snapshot.docs;
+  // Firestore-Batches sind auf 500 Operationen begrenzt
+  for (let i = 0; i < docs.length; i += 400) {
+    const batch = db.batch();
+    docs.slice(i, i + 400).forEach(doc => batch.delete(doc.ref));
+    await batch.commit();
+  }
+  return docs.length;
+}
+
+// Löscht das Konto endgültig inkl. Inseraten, erhaltenen Kontaktanfragen und offenen Tokens.
+async function deleteMe(req, res, next) {
+  try {
+    const db = getDb();
+    const userRef = db.collection('users').doc(req.user.userId);
+    const user = (await userRef.get()).data();
+
+    if (isAdminUser(user)) {
+      return res.status(400).json({ error: 'Admin-Konten können nicht selbst gelöscht werden.' });
+    }
+    if (!(await bcrypt.compare(req.body.password, user.passwordHash))) {
+      return res.status(400).json({ error: 'Das Passwort ist falsch.' });
+    }
+
+    await deleteAllWhere(db, 'listings', 'ownerId', user.id);
+    await deleteAllWhere(db, 'contactRequests', 'ownerId', user.id);
+    await deleteAllWhere(db, 'passwordResetTokens', 'userId', user.id);
+    await deleteAllWhere(db, 'emailVerificationTokens', 'userId', user.id);
+    await userRef.delete();
+
+    return res.json({ message: 'Dein Konto und alle zugehörigen Daten wurden gelöscht.' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { getMe, updateMe, getMyListings, getMyListing, changePassword, deleteMe };

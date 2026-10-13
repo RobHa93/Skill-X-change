@@ -238,7 +238,24 @@ const contactValidators = {
   ],
 };
 
+function newPasswordField(field) {
+  return body(field)
+    .isString().withMessage('Passwort ist ungültig.').bail()
+    .isLength({ min: 8 }).withMessage('Passwort muss mindestens 8 Zeichen lang sein.')
+    .isLength({ max: 72 }).withMessage('Passwort darf höchstens 72 Zeichen lang sein.')
+    .matches(/[A-Z]/).withMessage('Passwort muss mindestens einen Grossbuchstaben enthalten.')
+    .matches(/[0-9]/).withMessage('Passwort muss mindestens eine Zahl enthalten.');
+}
+
+function currentPasswordField(field) {
+  return body(field).isString().withMessage('Passwort ist erforderlich.').bail()
+    .notEmpty().withMessage('Passwort ist erforderlich.')
+    .isLength({ max: 200 });
+}
+
 const userValidators = {
+  changePassword: [currentPasswordField('currentPassword'), newPasswordField('newPassword'), validate],
+  deleteMe: [currentPasswordField('password'), validate],
   // Nur Felder, die ein Benutzer selbst ändern darf. Rolle, Sperre usw. werden im Controller ignoriert.
   updateMe: [
     nameField('firstName', 'Vorname', { optional: true }),

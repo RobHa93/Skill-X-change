@@ -33,6 +33,9 @@ function createFakeFirestore() {
         }
         Object.assign(existing, structuredClone(value));
       },
+      async delete() {
+        col(collectionName).delete(id);
+      },
     };
   }
 
@@ -68,6 +71,7 @@ function createFakeFirestore() {
       const ops = [];
       return {
         update(ref, value) { ops.push(() => ref.update(value)); },
+        delete(ref) { ops.push(() => ref.delete()); },
         async commit() { for (const op of ops) await op(); },
       };
     },

@@ -63,11 +63,17 @@ export function AuthProvider({ children }) {
     return user
   }
 
-  function logout() {
-    authService.logout().catch(() => {})
+  // notice: optionaler Hinweis für die Login-Seite; skipServer z. B. nach Kontolöschung
+  function logout({ notice = '', skipServer = false } = {}) {
+    if (!skipServer) authService.logout().catch(() => {})
     localStorage.removeItem('token')
-    setSessionNotice('')
+    setSessionNotice(notice)
     setUser(null)
+  }
+
+  // Nach Passwortänderung: neues Token übernehmen (alte Tokens sind serverseitig ungültig)
+  function replaceToken(token) {
+    localStorage.setItem('token', token)
   }
 
   // Nach Profiländerungen den aktuellen Stand übernehmen (Navbar, Dashboard usw.)
@@ -78,7 +84,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin, updateUser, sessionNotice }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin, updateUser, replaceToken, sessionNotice }}>
       {children}
     </AuthContext.Provider>
   )

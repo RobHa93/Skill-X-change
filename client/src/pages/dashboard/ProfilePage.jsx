@@ -7,6 +7,8 @@ import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
+import ChangePasswordCard from './ChangePasswordCard'
+import DeleteAccountCard from './DeleteAccountCard'
 
 const userTypeOptions = [
   { value: 'private', label: 'Privatperson' },
@@ -133,6 +135,9 @@ export default function ProfilePage() {
           </div>
         </div>
       </form>
+
+      <ChangePasswordCard />
+      <DeleteAccountCard />
     </div>
   )
 }
