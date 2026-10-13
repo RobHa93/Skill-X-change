@@ -41,6 +41,28 @@ async function loadEditableUser(req, res) {
   return ref;
 }
 
+// Sperre/Entsperrung eines Benutzers auf seine Inserate übertragen:
+// Beim Sperren werden aktive Inserate mit suspendedBy 'owner_blocked' gesperrt, beim Entsperren
+// nur genau diese wieder aktiviert – von der Moderation separat gesperrte bleiben gesperrt.
+async function syncListingsWithBlock(userId, isBlocked) {
+  const db = getDb();
+  const snapshot = await db.collection('listings').where('ownerId', '==', userId).get();
+  const now = new Date().toISOString();
+  const batch = db.batch();
+  let changes = 0;
+  for (const doc of snapshot.docs) {
+    const listing = doc.data();
+    if (isBlocked && listing.status === 'active') {
+      batch.update(doc.ref, { status: 'suspended', suspendedBy: 'owner_blocked', updatedAt: now });
+      changes += 1;
+    } else if (!isBlocked && listing.status === 'suspended' && listing.suspendedBy === 'owner_blocked') {
+      batch.update(doc.ref, { status: 'active', suspendedBy: null, updatedAt: now });
+      changes += 1;
+    }
+  }
+  if (changes > 0) await batch.commit();
+}
+
 async function updateUser(req, res, next) {
   try {
     const ref = await loadEditableUser(req, res);
@@ -54,6 +76,7 @@ async function updateUser(req, res, next) {
     updates.updatedAt = new Date().toISOString();
 
     await ref.update(updates);
+    if (updates.isBlocked !== undefined) await syncListingsWithBlock(req.params.id, updates.isBlocked);
     return res.json({ message: 'Benutzer aktualisiert.' });
   } catch (err) {
     next(err);
@@ -69,6 +92,7 @@ async function blockUser(req, res, next) {
       isBlocked: true,
       updatedAt: new Date().toISOString(),
     });
+    await syncListingsWithBlock(req.params.id, true);
     return res.json({ message: 'Benutzer gesperrt.' });
   } catch (err) {
     next(err);
@@ -117,6 +141,9 @@ async function updateListing(req, res, next) {
     for (const f of allowedFields) {
       if (req.body[f] !== undefined) updates[f] = req.body[f];
     }
+    // Moderations-Sperre markieren, damit Entsperren eines Benutzers sie nicht aufhebt
+    if (updates.status === 'suspended') updates.suspendedBy = 'admin';
+    else if (updates.status !== undefined) updates.suspendedBy = null;
     updates.updatedAt = new Date().toISOString();
 
     await ref.update(updates);

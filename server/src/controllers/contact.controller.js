@@ -1,10 +1,20 @@
 const { v4: uuidv4 } = require('uuid');
-const xss = require('xss');
 const { getDb } = require('../config/firebase');
 const { sendMail } = require('../config/mailer');
+const { contactRequestMail } = require('../utils/email-templates');
+
+const SUCCESS_MESSAGE = 'Ihre Anfrage wurde erfolgreich gesendet.';
+const MAX_PER_SENDER_AND_LISTING = 3;
+const MAX_PER_LISTING = 30;
+const WINDOW_MS = 24 * 60 * 60 * 1000;
 
 async function sendContactRequest(req, res, next) {
   try {
+    // Honeypot: für Menschen unsichtbares Feld. Bots füllen es aus → scheinbarer Erfolg, nichts passiert.
+    if (req.body.website) {
+      return res.json({ message: SUCCESS_MESSAGE });
+    }
+
     const db = getDb();
     const { id: listingId } = req.params;
     const { senderName, senderEmail, message } = req.body;
@@ -15,42 +25,49 @@ async function sendContactRequest(req, res, next) {
     }
     const listing = listingDoc.data();
 
+    // Empfänger ist immer die Konto-E-Mail des Anbieters – nie eine frei eingegebene Adresse
     const ownerDoc = await db.collection('users').doc(listing.ownerId).get();
-    const owner = ownerDoc.data();
+    const owner = ownerDoc.exists ? ownerDoc.data() : null;
+    if (!owner || owner.isBlocked || !owner.email) {
+      return res.status(404).json({ error: 'Inserat nicht gefunden.' });
+    }
 
-    // Save contact request
+    // Limits pro Inserat und Absender (zusätzlich zum IP-Rate-Limit der Route)
+    const since = Date.now() - WINDOW_MS;
+    const recent = (await db.collection('contactRequests').where('listingId', '==', listingId).get())
+      .docs.map(d => d.data())
+      .filter(r => new Date(r.createdAt).getTime() > since && r.status !== 'failed');
+    if (recent.filter(r => r.senderEmail === senderEmail).length >= MAX_PER_SENDER_AND_LISTING) {
+      return res.status(429).json({ error: 'Sie haben diesem Anbieter bereits mehrere Anfragen gesendet. Bitte warten Sie auf eine Antwort.' });
+    }
+    if (recent.length >= MAX_PER_LISTING) {
+      return res.status(429).json({ error: 'Für dieses Inserat sind gerade sehr viele Anfragen eingegangen. Bitte versuchen Sie es später erneut.' });
+    }
+
     const requestId = uuidv4();
-    await db.collection('contactRequests').doc(requestId).set({
+    const requestRef = db.collection('contactRequests').doc(requestId);
+    await requestRef.set({
       id: requestId,
       listingId,
-      senderName: xss(senderName),
-      senderEmail: senderEmail.toLowerCase(),
-      message: xss(message),
+      ownerId: listing.ownerId,
+      senderName,
+      senderEmail,
+      message,
       createdAt: new Date().toISOString(),
       status: 'new',
     });
 
-    // Notify listing owner
-    const contactEmail = listing.contactEmail || owner.email;
-    await sendMail({
-      to: contactEmail,
-      subject: `Neue Anfrage für Ihr Inserat: ${listing.title}`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2>Neue Kontaktanfrage</h2>
-          <p>Jemand hat Interesse an Ihrem Inserat <strong>${xss(listing.title)}</strong>.</p>
-          <hr>
-          <p><strong>Von:</strong> ${xss(senderName)} (${senderEmail})</p>
-          <p><strong>Nachricht:</strong></p>
-          <p>${xss(message).replace(/\n/g, '<br>')}</p>
-          <hr>
-          <p>Bitte antworten Sie direkt per E-Mail an: <a href="mailto:${senderEmail}">${senderEmail}</a></p>
-          <p style="font-size:12px;color:#666;">skillXchange – Plattform für Dienstleistungen und Vermietungen</p>
-        </div>
-      `,
-    });
+    const mail = contactRequestMail({ listingTitle: listing.title, senderName, senderEmail, message });
+    try {
+      await sendMail({ to: owner.email, replyTo: senderEmail, ...mail });
+    } catch (mailErr) {
+      console.error(`[Contact] Zustellung für Anfrage ${requestId} fehlgeschlagen:`, mailErr.message);
+      await requestRef.update({ status: 'failed' });
+      return res.status(502).json({ error: 'Die Anfrage konnte gerade nicht zugestellt werden. Bitte versuchen Sie es später erneut.' });
+    }
 
-    return res.json({ message: 'Ihre Anfrage wurde erfolgreich gesendet.' });
+    await requestRef.update({ status: 'sent' });
+    return res.json({ message: SUCCESS_MESSAGE });
   } catch (err) {
     next(err);
   }

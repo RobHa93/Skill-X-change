@@ -18,13 +18,15 @@ function getTransporter() {
   return transporter;
 }
 
-async function sendMail({ to, subject, html }) {
+async function sendMail({ to, subject, html, text, replyTo }) {
   const mailer = getTransporter();
   return mailer.sendMail({
     from: `"skillXchange" <${process.env.EMAIL_FROM || process.env.SMTP_USER}>`,
     to,
     subject,
     html,
+    ...(text ? { text } : {}),
+    ...(replyTo ? { replyTo } : {}),
   });
 }
 

@@ -1,15 +1,16 @@
 const { v4: uuidv4 } = require('uuid');
-const xss = require('xss');
 const { getDb } = require('../config/firebase');
 const { checkListingConsistency } = require('../utils/listing-options');
 
 // Felder, die der Besitzer setzen darf. status ist nur beim Ändern erlaubt (siehe updateListing).
-// Bewusst nicht enthalten: id, ownerId, providerType, isPromoted/promotion*, createdAt, images, subCategory.
+// Bewusst nicht enthalten: id, ownerId, providerType, isPromoted/promotion*, createdAt, images, subCategory
+// und contactEmail (Kontaktanfragen gehen immer an die Konto-E-Mail).
+// Texte werden unverändert gespeichert – React escaped bei der Anzeige, E-Mail-Vorlagen beim Versand.
 const OWNER_FIELDS = [
   'title', 'description', 'type', 'category',
   'price', 'priceType',
   'availableInCantons', 'fulfillmentType',
-  'contactEmail', 'contactPhone',
+  'contactPhone',
 ];
 
 function pickOwnerFields(data) {
@@ -20,7 +21,7 @@ function pickOwnerFields(data) {
     if (Array.isArray(value)) {
       result[key] = [...new Set(value)];
     } else {
-      result[key] = typeof value === 'string' ? xss(value) : value;
+      result[key] = value;
     }
   }
   if (result.contactPhone === '') result.contactPhone = null;
@@ -121,6 +122,8 @@ async function getListing(req, res, next) {
     // Öffentliche Anbieterdaten: nur Kanton anzeigen, nie Wohnort
     const ownerDoc = await db.collection('users').doc(listing.ownerId).get();
     const ownerData = ownerDoc.exists ? ownerDoc.data() : {};
+    // Inserate gesperrter Anbieter sind nicht öffentlich (auch Altfälle vor der automatischen Sperrung)
+    if (ownerData.isBlocked) return res.status(404).json({ error: 'Inserat nicht gefunden.' });
     const ownerLocation = ownerData.location;
 
     const owner = {

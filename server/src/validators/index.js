@@ -121,7 +121,6 @@ function listingFields({ partial }) {
     body('availableInCantons.*')
       .isIn(ACTIVE_CANTON_CODES)
       .withMessage('Ungültiger oder nicht verfügbarer Kanton.'),
-    field('contactEmail').isEmail().withMessage('Gültige Kontakt-E-Mail erforderlich.').bail().normalizeEmail({ all_lowercase: true, gmail_remove_dots: false, gmail_remove_subaddress: false, outlookdotcom_remove_subaddress: false, yahoo_remove_subaddress: false, icloud_remove_subaddress: false }),
     phoneField('contactPhone'),
   ];
 }
@@ -197,11 +196,37 @@ const adminListingValidators = {
   ],
 };
 
+// Nur Kleinschreibung – Punkte und +Zusätze bleiben erhalten, damit Antworten an die echte Adresse gehen
+const KEEP_EMAIL_AS_TYPED = {
+  all_lowercase: true,
+  gmail_remove_dots: false,
+  gmail_remove_subaddress: false,
+  gmail_convert_googlemaildotcom: false,
+  outlookdotcom_remove_subaddress: false,
+  yahoo_remove_subaddress: false,
+  icloud_remove_subaddress: false,
+};
+
 const contactValidators = {
   send: [
-    body('senderName').trim().notEmpty().withMessage('Name ist erforderlich.').isLength({ max: 100 }),
-    body('senderEmail').isEmail().normalizeEmail().withMessage('Gültige E-Mail erforderlich.'),
-    body('message').trim().notEmpty().withMessage('Nachricht ist erforderlich.').isLength({ max: 1000 }),
+    param('id').isString().trim().notEmpty().isLength({ max: 128 }),
+    body('senderName')
+      .isString().withMessage('Name ist erforderlich.').bail()
+      .trim()
+      .notEmpty().withMessage('Name ist erforderlich.')
+      .isLength({ max: 100 }).withMessage('Name darf höchstens 100 Zeichen lang sein.'),
+    body('senderEmail')
+      .isString().withMessage('Gültige E-Mail erforderlich.').bail()
+      .trim()
+      .isEmail().withMessage('Gültige E-Mail erforderlich.').bail()
+      .normalizeEmail(KEEP_EMAIL_AS_TYPED),
+    body('message')
+      .isString().withMessage('Nachricht ist erforderlich.').bail()
+      .trim()
+      .notEmpty().withMessage('Nachricht ist erforderlich.')
+      .isLength({ max: 1000 }).withMessage('Nachricht darf höchstens 1000 Zeichen lang sein.'),
+    // Honeypot-Feld: darf vorhanden sein, wird im Controller ausgewertet
+    body('website').optional().isString().isLength({ max: 500 }),
     validate,
   ],
 };

@@ -6,9 +6,17 @@ import Alert from '../shared/Alert'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 import Textarea from '../ui/Textarea'
+import { useAuth } from '../../context/AuthContext'
 
 export default function ContactModal({ listing, onClose }) {
-  const [form, setForm] = useState({ senderName: '', senderEmail: '', message: '' })
+  const { user } = useAuth()
+  // website = Honeypot-Feld: für Menschen unsichtbar, Bots füllen es aus
+  const [form, setForm] = useState({
+    senderName: user ? `${user.firstName} ${user.lastName}` : '',
+    senderEmail: user?.email || '',
+    message: '',
+    website: '',
+  })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
@@ -66,6 +74,18 @@ export default function ContactModal({ listing, onClose }) {
               {error && <div className="mb-4"><Alert type="error" message={error} /></div>}
 
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+                  <label htmlFor="contact-website">Website (nicht ausfüllen)</label>
+                  <input
+                    id="contact-website"
+                    type="text"
+                    name="website"
+                    value={form.website}
+                    onChange={handleChange}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
                 <Input
                   label="Dein Name"
                   name="senderName"

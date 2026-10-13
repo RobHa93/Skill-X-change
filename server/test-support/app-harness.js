@@ -9,12 +9,22 @@ process.env.NODE_ENV = 'test';
 const SRC = path.join(__dirname, '..', 'src');
 const db = createFakeFirestore();
 const sentMails = [];
+const mailControl = { failNext: 0 };
 
 require.cache[require.resolve(path.join(SRC, 'config', 'firebase.js'))] = {
   exports: { getDb: () => db, initFirebase() {} },
 };
 require.cache[require.resolve(path.join(SRC, 'config', 'mailer.js'))] = {
-  exports: { sendMail: async mail => { sentMails.push(mail); return {}; } },
+  exports: {
+    sendMail: async mail => {
+      if (mailControl.failNext > 0) {
+        mailControl.failNext -= 1;
+        throw new Error('SMTP nicht erreichbar (simuliert)');
+      }
+      sentMails.push(mail);
+      return {};
+    },
+  },
 };
 
 const app = require(path.join(SRC, 'app.js'));
@@ -62,4 +72,4 @@ async function createAdmin(request, { legacy = false } = {}) {
   return { ...login.body, email: user.email };
 }
 
-module.exports = { db, sentMails, startServer, registerUser, createAdmin, VALID_PASSWORD };
+module.exports = { db, sentMails, mailControl, startServer, registerUser, createAdmin, VALID_PASSWORD };

@@ -11,6 +11,7 @@ import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
+import { useAuth } from '../../context/AuthContext'
 
 const TYPE_OPTIONS = [
   { value: 'service', label: 'Dienstleistung' },
@@ -23,7 +24,7 @@ const emptyForm = {
   price: '', priceType: 'hourly',
   fulfillmentType: 'onsite',
   availableInCantons: [],
-  contactEmail: '', contactPhone: '',
+  contactPhone: '',
   status: 'active',
 }
 
@@ -31,6 +32,7 @@ export default function ListingFormPage() {
   const { id } = useParams()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
+  const { user } = useAuth()
 
   const [form, setForm] = useState(emptyForm)
   const [loading, setLoading] = useState(false)
@@ -52,7 +54,6 @@ export default function ListingFormPage() {
           priceType: listing.priceType || 'hourly',
           fulfillmentType: listing.fulfillmentType || (listing.type === 'rental' ? 'by_agreement' : 'onsite'),
           availableInCantons: listing.availableInCantons || [],
-          contactEmail: listing.contactEmail || '',
           contactPhone: listing.contactPhone || '',
           status: listing.status || 'active',
         })
@@ -94,7 +95,6 @@ export default function ListingFormPage() {
     if (!form.description.trim()) errors.description = 'Beschreibung erforderlich'
     if (!form.category) errors.category = 'Kategorie erforderlich'
     if (form.availableInCantons.length === 0) errors.availableInCantons = 'Mindestens ein Kanton erforderlich'
-    if (!form.contactEmail) errors.contactEmail = 'Kontakt-E-Mail erforderlich'
     if (form.price && isNaN(Number(form.price))) errors.price = 'Ungültiger Preis'
     return errors
   }
@@ -274,16 +274,12 @@ export default function ListingFormPage() {
           {/* Contact */}
           <div className="card p-6 space-y-5">
             <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Kontaktangaben</h2>
+            <p className="text-sm text-gray-600">
+              Anfragen über das Kontaktformular erhältst du an deine Konto-E-Mail
+              {user?.email && <> <strong className="font-medium text-gray-800">{user.email}</strong></>}.
+              Deine E-Mail-Adresse wird nicht öffentlich angezeigt.
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                label="Kontakt-E-Mail"
-                type="email"
-                name="contactEmail"
-                value={form.contactEmail}
-                onChange={handleChange}
-                error={fieldErrors.contactEmail}
-                placeholder="angebot@email.ch"
-              />
               <Input
                 label="Telefon (optional)"
                 type="tel"
@@ -291,6 +287,7 @@ export default function ListingFormPage() {
                 value={form.contactPhone}
                 onChange={handleChange}
                 placeholder="+41 79 123 45 67"
+                hint="Wird öffentlich im Inserat angezeigt"
               />
             </div>
           </div>

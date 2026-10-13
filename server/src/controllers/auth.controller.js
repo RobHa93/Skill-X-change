@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const { getDb } = require('../config/firebase');
 const { sendMail } = require('../config/mailer');
 const { CANTON_CODES } = require('../utils/cantons');
+const { passwordResetMail } = require('../utils/email-templates');
 
 const SALT_ROUNDS = 12;
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -166,27 +167,16 @@ async function forgotPassword(req, res, next) {
       createdAt: new Date().toISOString(),
     });
 
-    const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${rawToken}`;
+    const resetUrl = `${process.env.FRONTEND_URL.split(',')[0].trim()}/reset-password/${rawToken}`;
+    const mail = passwordResetMail({
+      firstName: user.firstName,
+      resetUrl,
+      validMinutes: RESET_TOKEN_EXPIRES_MINUTES,
+    });
 
-    await sendMail({
-      to: user.email,
-      subject: 'Passwort zurücksetzen – SkillXchange',
-      html: `
-        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2>Passwort zurücksetzen</h2>
-          <p>Hallo ${user.firstName},</p>
-          <p>Sie haben eine Anfrage zum Zurücksetzen Ihres Passworts gestellt. Klicken Sie auf den folgenden Link:</p>
-          <p>
-            <a href="${resetUrl}" style="display:inline-block;padding:12px 24px;background:#4f46e5;color:#fff;text-decoration:none;border-radius:6px;">
-              Passwort zurücksetzen
-            </a>
-          </p>
-          <p>Dieser Link ist ${RESET_TOKEN_EXPIRES_MINUTES} Minuten gültig und kann nur einmal verwendet werden.</p>
-          <p>Falls Sie diese Anfrage nicht gestellt haben, können Sie diese E-Mail ignorieren.</p>
-          <hr>
-          <p style="font-size:12px;color:#666;">skillXchange – Plattform für Dienstleistungen und Vermietungen</p>
-        </div>
-      `,
+    // Nicht auf den Versand warten: Antwortzeit und Fehler dürfen nicht verraten, ob das Konto existiert
+    sendMail({ to: user.email, ...mail }).catch(mailErr => {
+      console.error(`[Auth] Reset-Mail für Benutzer ${user.id} konnte nicht gesendet werden:`, mailErr.message);
     });
 
     return res.json({ message: 'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie eine Reset-E-Mail.' });
