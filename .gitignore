@@ -6,3 +6,4 @@ dist/
 *.md
 !.agents/**/*.md
 !.claude/skills/**/*.md
+.playwright-mcp/
