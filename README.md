@@ -165,6 +165,12 @@ Die Tests starten die echte Express-App mit einer In-Memory-Fake-Datenbank
 3. In Firestore beim Benutzer-Dokument `role: "admin"` setzen → Admin-Zugang
 4. Über `/admin` Benutzer und Inserate verwalten
 
+## Betrieb und Go-live
+
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) – Hosting, Firebase, E-Mail, Monitoring, Go-live-Checkliste
+- [docs/RECHTLICHES.md](docs/RECHTLICHES.md) – offene rechtliche Fragen (zur Prüfung durch eine Fachperson)
+- [docs/BETA-PLAN.md](docs/BETA-PLAN.md) – Beta in der Nordwestschweiz
+
 ## Lizenz
 
 Proprietär – alle Rechte vorbehalten.

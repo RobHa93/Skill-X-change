@@ -6,6 +6,7 @@ dist/
 *.md
 !.agents/**/*.md
 !.claude/skills/**/*.md
+!docs/**/*.md
 .playwright-mcp/
 
 # Firestore-Backups (Personendaten!)

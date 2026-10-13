@@ -35,6 +35,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li><Link to="/terms" className="hover:text-accent-300 transition-colors">AGB</Link></li>
               <li><Link to="/privacy" className="hover:text-accent-300 transition-colors">Datenschutz</Link></li>
+              <li><Link to="/impressum" className="hover:text-accent-300 transition-colors">Impressum</Link></li>
             </ul>
           </div>
         </div>
