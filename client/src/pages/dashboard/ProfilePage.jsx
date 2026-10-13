@@ -16,7 +16,7 @@ const userTypeOptions = [
 const cantonOptions = ACTIVE_CANTONS.map(c => ({ value: c.code, label: `${c.code} – ${c.name}` }))
 
 export default function ProfilePage() {
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
 
   // location kann ein Objekt {city, canton} oder ein legacy-String sein
   const savedLocation = user?.location
@@ -49,7 +49,8 @@ export default function ProfilePage() {
       const payload = {
         firstName: form.firstName,
         lastName: form.lastName,
-        userType: form.userType,
+        // Legacy-Admins (userType 'admin', vor der Rollen-Migration) senden keinen Kontotyp
+        ...(['private', 'business'].includes(form.userType) ? { userType: form.userType } : {}),
         businessName: form.businessName,
         phone: form.phone,
         location: {
@@ -57,7 +58,8 @@ export default function ProfilePage() {
           canton: form.locationCanton,
         },
       }
-      await api.patch('/users/me', payload)
+      const { data } = await api.patch('/users/me', payload)
+      updateUser(data.user)
       setSuccess('Profil erfolgreich aktualisiert.')
     } catch (err) {
       setError(getErrorMessage(err))

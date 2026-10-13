@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { getErrorMessage, isAdminUser } from '../utils/helpers'
@@ -9,8 +9,13 @@ import Input from '../components/ui/Input'
 import BrandIcon from '../components/shared/BrandIcon'
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { login, sessionNotice } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Nur interne Pfade übernehmen (kein Open Redirect)
+  const from = typeof location.state?.from === 'string' && location.state.from.startsWith('/') && !location.state.from.startsWith('//')
+    ? location.state.from
+    : null
   const [form, setForm] = useState({ email: '', password: '' })
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -26,7 +31,7 @@ export default function LoginPage() {
     setLoading(true)
     try {
       const user = await login(form.email, form.password)
-      navigate(isAdminUser(user) ? '/admin' : '/dashboard')
+      navigate(from || (isAdminUser(user) ? '/admin' : '/dashboard'), { replace: true })
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -49,6 +54,7 @@ export default function LoginPage() {
 
         <div className="card p-8">
           {error && <div className="mb-5"><Alert type="error" message={error} dismissible /></div>}
+          {!error && sessionNotice && <div className="mb-5"><Alert type="warning" message={sessionNotice} /></div>}
 
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <Input
