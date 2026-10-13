@@ -12,6 +12,7 @@ import { getCantonName, getCantonNames } from '../utils/cantons'
 import LoadingSpinner from '../components/shared/LoadingSpinner'
 import Alert from '../components/shared/Alert'
 import ContactModal from '../components/listings/ContactModal'
+import ListingGallery from '../components/listings/ListingGallery'
 
 const FULFILLMENT_ICONS = {
   pickup: <Truck className="h-4 w-4 text-gray-400" />,
@@ -117,6 +118,7 @@ export default function ListingDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main content */}
         <div className="lg:col-span-2 space-y-5">
+          <ListingGallery images={Array.isArray(listing.images) ? listing.images.filter(i => i && typeof i === 'object') : []} title={listing.title} />
           <div className="card p-6">
             {/* Badges */}
             <div className="flex items-center gap-2 flex-wrap mb-3">

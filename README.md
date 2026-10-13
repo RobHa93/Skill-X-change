@@ -37,9 +37,14 @@ npm install
 
 1. Firebase Console: [console.firebase.google.com](https://console.firebase.google.com)
 2. Neues Projekt erstellen oder bestehendes verwenden
-3. Firestore in der Konsole aktivieren (Produktions- oder Testmodus)
+3. Firestore in der Konsole aktivieren – **im Produktionsmodus** (Regeln: alles verbieten).
+   Der Server greift über das Admin SDK zu, das die Regeln umgeht; Browser greifen nie direkt zu.
 4. Projekteinstellungen → Service Accounts → Neuen privaten Schlüssel generieren
 5. Die JSON-Datei enthält `project_id`, `client_email` und `private_key`
+6. Für Inseratsbilder: Storage aktivieren (ebenfalls Regeln „alles verbieten“) und den Bucket-Namen
+   als `FIREBASE_STORAGE_BUCKET` eintragen. Bilder werden über Download-Token-URLs ausgeliefert,
+   die auch bei gesperrten Regeln funktionieren. Uploads laufen ausschliesslich über den Server
+   (`POST /api/listings/:id/images`, JPG/PNG/WebP, max. 5 MB und 5 Bilder, ohne EXIF-Metadaten).
 
 ## Umgebungsvariablen
 
@@ -70,6 +75,7 @@ Optional:
 | Variable         | Beschreibung                                                                 |
 | ---------------- | ---------------------------------------------------------------------------- |
 | `TRUST_PROXY`    | Hinter einem Reverse Proxy auf `1` setzen (echte Client-IP für Rate-Limits)  |
+| `FIREBASE_STORAGE_BUCKET` | Bucket für Inseratsbilder (Firebase Storage); leer = Bild-Upload deaktiviert |
 | `JWT_EXPIRES_IN` | Gültigkeit des Login-Tokens (Standard `7d`)                                   |
 
 Der Server prüft die Konfiguration beim Start (`server/src/config/env.js`) und startet nicht,

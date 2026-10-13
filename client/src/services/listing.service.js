@@ -37,6 +37,20 @@ export const listingService = {
     return res.data
   },
 
+  // blob: bereits verkleinertes Bild (siehe utils/image.js)
+  async uploadImage(listingId, blob, onProgress) {
+    const res = await api.post(`/listings/${listingId}/images`, blob, {
+      headers: { 'Content-Type': blob.type },
+      onUploadProgress: e => onProgress?.(e.total ? Math.round((e.loaded / e.total) * 100) : 0),
+    })
+    return res.data
+  },
+
+  async deleteImage(listingId, imageId) {
+    const res = await api.delete(`/listings/${listingId}/images/${imageId}`)
+    return res.data
+  },
+
   async sendContact(listingId, data) {
     const res = await api.post(`/listings/${listingId}/contact`, data)
     return res.data

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { MapPin, TrendingUp, Wrench, BriefcaseBusiness, Truck, MonitorSmartphone, HandshakeIcon } from 'lucide-react'
+import { MapPin, TrendingUp, Wrench, BriefcaseBusiness, Truck, MonitorSmartphone, HandshakeIcon, ImageOff } from 'lucide-react'
 import { formatPrice, getFulfillmentLabel, getCategoryLabel } from '../../utils/helpers'
 import { getCantonName } from '../../utils/cantons'
 
@@ -32,21 +32,34 @@ export default function ListingCard({ listing }) {
     : null
 
   const fulfillment = listing.fulfillmentType
+  const coverUrl = Array.isArray(listing.images) ? listing.images[0]?.url : null
 
   return (
     <Link
       to={`/listings/${listing.id}`}
       className={`card flex flex-col hover:border-primary-300 transition-colors group ${isPromoted ? 'ring-1 ring-accent-300' : ''}`}
     >
-      {/* Promoted badge */}
-      {isPromoted && (
-        <div className="px-4 pt-3 pb-0">
-          <span className="badge-promoted inline-flex items-center gap-1">
+      {/* Titelbild */}
+      <div className="relative aspect-[4/3] bg-primary-50 overflow-hidden">
+        {coverUrl ? (
+          <img
+            src={coverUrl}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="h-full w-full flex items-center justify-center text-primary-200">
+            <ImageOff className="h-8 w-8" aria-hidden="true" />
+          </div>
+        )}
+        {isPromoted && (
+          <span className="badge-promoted absolute left-3 top-3 inline-flex items-center gap-1 shadow-sm">
             <TrendingUp className="h-3 w-3" />
             Empfohlen
           </span>
-        </div>
-      )}
+        )}
+      </div>
 
       <div className="p-5 flex-1 flex flex-col">
         {/* Type & Category */}

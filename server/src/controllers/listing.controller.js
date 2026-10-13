@@ -3,6 +3,8 @@ const { getDb } = require('../config/firebase');
 const { checkListingConsistency } = require('../utils/listing-options');
 const { publicDisplayName } = require('../utils/public-user');
 const { isEmailVerified } = require('../utils/account');
+const { publicImages } = require('../utils/images');
+const { deleteListingImageFiles } = require('./image.controller');
 
 // Felder, die der Besitzer setzen darf. status ist nur beim Ändern erlaubt (siehe updateListing).
 // Bewusst nicht enthalten: id, ownerId, providerType, isPromoted/promotion*, createdAt, images, subCategory
@@ -38,8 +40,8 @@ function isPromotionActive(listing) {
 
 // Öffentliche Sicht auf ein Inserat: keine Kontakt-E-Mail, keine internen Promotion-Daten.
 function toPublicListing(listing) {
-  const { contactEmail, promotionPrice, promotionType, ...rest } = listing;
-  return { ...rest, isPromoted: isPromotionActive(listing) };
+  const { contactEmail, promotionPrice, promotionType, images, ...rest } = listing;
+  return { ...rest, images: publicImages(images), isPromoted: isPromotionActive(listing) };
 }
 
 // ─── GET /api/listings ───────────────────────────────────────────────────────
@@ -244,7 +246,8 @@ async function deleteListing(req, res, next) {
       return res.status(403).json({ error: 'Keine Berechtigung.' });
     }
 
-    await doc.ref.update({ status: 'deleted', updatedAt: new Date().toISOString() });
+    await deleteListingImageFiles(listing.id);
+    await doc.ref.update({ status: 'deleted', images: [], updatedAt: new Date().toISOString() });
     return res.json({ message: 'Inserat gelöscht.' });
   } catch (err) {
     next(err);

@@ -13,6 +13,7 @@ const validEnv = {
   SMTP_USER: 'mailer',
   SMTP_PASS: 'geheim',
   TRUST_PROXY: '1',
+  FIREBASE_STORAGE_BUCKET: 'projekt.firebasestorage.app',
 };
 
 test('gültige Konfiguration wird akzeptiert', () => {
@@ -46,6 +47,11 @@ test('fehlendes TRUST_PROXY in Produktion erzeugt eine Warnung', () => {
   const { TRUST_PROXY, ...env } = validEnv;
   assert.ok(validateEnv(env).warnings.some(w => w.includes('TRUST_PROXY')));
   assert.deepEqual(validateEnv({ ...env, NODE_ENV: 'development' }).warnings, []);
+});
+
+test('fehlender Storage-Bucket erzeugt eine Warnung (Bild-Upload deaktiviert)', () => {
+  const { FIREBASE_STORAGE_BUCKET, ...env } = validEnv;
+  assert.ok(validateEnv(env).warnings.some(w => w.includes('FIREBASE_STORAGE_BUCKET')));
 });
 
 test('TRUST_PROXY wird korrekt interpretiert', () => {

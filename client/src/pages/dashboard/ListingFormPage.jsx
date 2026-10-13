@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Save } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { listingService } from '../../services/listing.service'
@@ -13,6 +13,7 @@ import Textarea from '../../components/ui/Textarea'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import { useAuth } from '../../context/AuthContext'
 import VerifyEmailNotice from '../../components/shared/VerifyEmailNotice'
+import ListingImagesField from '../../components/listings/ListingImagesField'
 
 const TYPE_OPTIONS = [
   { value: 'service', label: 'Dienstleistung' },
@@ -33,6 +34,7 @@ export default function ListingFormPage() {
   const { id } = useParams()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
 
   const [form, setForm] = useState(emptyForm)
@@ -41,6 +43,9 @@ export default function ListingFormPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
+  const [images, setImages] = useState([]) // gespeicherte Bilder (Bearbeiten)
+  const [pendingImages, setPendingImages] = useState([]) // vorgemerkte Bilder (Erstellen)
+  const [uploadStatus, setUploadStatus] = useState('')
 
   useEffect(() => {
     if (!isEdit) return
@@ -58,6 +63,7 @@ export default function ListingFormPage() {
           contactPhone: listing.contactPhone || '',
           status: listing.status || 'active',
         })
+        setImages(Array.isArray(listing.images) ? listing.images.filter(i => i && typeof i === 'object') : [])
       })
       .catch(() => setError('Inserat konnte nicht geladen werden.'))
       .finally(() => setFetchLoading(false))
@@ -123,7 +129,26 @@ export default function ListingFormPage() {
         await listingService.updateListing(id, data)
         setSuccess('Inserat erfolgreich aktualisiert.')
       } else {
-        await listingService.createListing(data)
+        const { listing } = await listingService.createListing(data)
+        // Vorgemerkte Bilder nach dem Speichern hochladen
+        const failed = []
+        for (const [index, item] of pendingImages.entries()) {
+          setUploadStatus(`Bild ${index + 1} von ${pendingImages.length} wird hochgeladen…`)
+          try {
+            await listingService.uploadImage(listing.id, item.blob)
+          } catch (uploadErr) {
+            failed.push(`${item.name}: ${getErrorMessage(uploadErr)}`)
+          }
+        }
+        setUploadStatus('')
+        if (failed.length) {
+          // Inserat existiert bereits – zum Bearbeiten wechseln, dort lassen sich Bilder erneut hochladen
+          navigate(`/dashboard/listings/${listing.id}/edit`, {
+            replace: true,
+            state: { notice: `Inserat gespeichert, aber nicht alle Bilder konnten hochgeladen werden. ${failed.join(' ')}` },
+          })
+          return
+        }
         navigate('/dashboard/listings')
       }
     } catch (err) {
@@ -151,6 +176,7 @@ export default function ListingFormPage() {
       </div>
 
       {!isEdit && <VerifyEmailNotice />}
+      {location.state?.notice && <Alert type="warning" message={location.state.notice} dismissible />}
       {error && <Alert type="error" message={error} dismissible />}
       {success && <Alert type="success" message={success} dismissible />}
 
@@ -198,6 +224,18 @@ export default function ListingFormPage() {
               placeholder="Beschreibe dein Angebot, deine Erfahrung, Verfügbarkeit…"
               rows={5}
               maxLength={2000}
+            />
+          </div>
+
+          {/* Bilder */}
+          <div className="card p-6 space-y-4">
+            <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Bilder</h2>
+            <ListingImagesField
+              listingId={isEdit ? id : null}
+              images={images}
+              onImagesChange={setImages}
+              pending={pendingImages}
+              onPendingChange={setPendingImages}
             />
           </div>
 
@@ -329,7 +367,7 @@ export default function ListingFormPage() {
               title={!isEdit && user?.emailVerified === false ? 'Bitte zuerst die E-Mail-Adresse bestätigen' : undefined}
             >
               <Save className="h-4 w-4" />
-              {isEdit ? 'Änderungen speichern' : 'Inserat erstellen'}
+              {uploadStatus || (isEdit ? 'Änderungen speichern' : 'Inserat erstellen')}
             </Button>
           </div>
         </div>

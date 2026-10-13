@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const { getDb } = require('../config/firebase');
 const { isAdminUser } = require('../utils/roles');
+const { deleteListingImageFiles } = require('./image.controller');
 
 const { signToken } = require('../utils/auth-token');
 
@@ -162,6 +163,8 @@ async function deleteMe(req, res, next) {
       return res.status(400).json({ error: 'Das Passwort ist falsch.' });
     }
 
+    const ownListings = await db.collection('listings').where('ownerId', '==', user.id).get();
+    for (const doc of ownListings.docs) await deleteListingImageFiles(doc.id);
     await deleteAllWhere(db, 'listings', 'ownerId', user.id);
     await deleteAllWhere(db, 'contactRequests', 'ownerId', user.id);
     await deleteAllWhere(db, 'passwordResetTokens', 'userId', user.id);

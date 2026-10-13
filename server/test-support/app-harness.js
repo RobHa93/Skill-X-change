@@ -27,6 +27,25 @@ require.cache[require.resolve(path.join(SRC, 'config', 'mailer.js'))] = {
   },
 };
 
+// Fake-Bucket für Firebase Storage
+const storedFiles = new Map();
+const storageControl = { enabled: true };
+const fakeBucket = {
+  name: 'test-bucket',
+  file(filePath) {
+    return {
+      async save(buffer, options) { storedFiles.set(filePath, { buffer, options }); },
+      async delete() { storedFiles.delete(filePath); },
+    };
+  },
+  async deleteFiles({ prefix }) {
+    for (const key of [...storedFiles.keys()]) if (key.startsWith(prefix)) storedFiles.delete(key);
+  },
+};
+require.cache[require.resolve(path.join(SRC, 'config', 'storage.js'))] = {
+  exports: { getBucket: () => (storageControl.enabled ? fakeBucket : null) },
+};
+
 const app = require(path.join(SRC, 'app.js'));
 
 async function startServer() {
@@ -75,4 +94,4 @@ async function createAdmin(request, { legacy = false } = {}) {
   return { ...login.body, email: user.email };
 }
 
-module.exports = { db, sentMails, mailControl, startServer, registerUser, createAdmin, VALID_PASSWORD };
+module.exports = { db, sentMails, mailControl, storedFiles, storageControl, startServer, registerUser, createAdmin, VALID_PASSWORD };

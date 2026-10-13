@@ -53,6 +53,10 @@ function validateEnv(env = process.env) {
     errors.push('FIREBASE_PRIVATE_KEY hat nicht das erwartete PEM-Format (-----BEGIN PRIVATE KEY-----).');
   }
 
+  if (!env.FIREBASE_STORAGE_BUCKET) {
+    warnings.push('FIREBASE_STORAGE_BUCKET ist nicht gesetzt – der Bild-Upload für Inserate ist deaktiviert.');
+  }
+
   if (env.TRUST_PROXY === undefined && isProduction) {
     warnings.push('TRUST_PROXY ist nicht gesetzt. Hinter einem Reverse Proxy (Render, Railway, Nginx …) auf 1 setzen, sonst teilen sich alle Benutzer ein Rate-Limit.');
   }

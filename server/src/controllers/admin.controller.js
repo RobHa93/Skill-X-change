@@ -1,5 +1,6 @@
 const { getDb } = require('../config/firebase');
 const { isAdminUser } = require('../utils/roles');
+const { deleteListingImageFiles } = require('./image.controller');
 
 // ─── Users ───────────────────────────────────────────────────────────────────
 
@@ -149,6 +150,11 @@ async function updateListing(req, res, next) {
     const updates = {};
     for (const f of allowedFields) {
       if (req.body[f] !== undefined) updates[f] = req.body[f];
+    }
+    // Gelöschte Inserate: Bilddateien entfernen (Datenminimierung)
+    if (updates.status === 'deleted') {
+      await deleteListingImageFiles(req.params.id);
+      updates.images = [];
     }
     // Moderations-Sperre markieren, damit Entsperren eines Benutzers sie nicht aufhebt
     if (updates.status === 'suspended') updates.suspendedBy = 'admin';
