@@ -1,7 +1,10 @@
 import axios from 'axios'
 
+// Lokal: /api (Vite-Proxy). Produktion: VITE_API_URL, z. B. https://api.skillxchange.ch
+const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: `${API_ORIGIN}/api`,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: false,
 })

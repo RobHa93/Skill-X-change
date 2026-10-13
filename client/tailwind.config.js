@@ -36,8 +36,8 @@ export default {
         cream: '#FBF9F4',
       },
       fontFamily: {
-        sans: ['Figtree', 'system-ui', 'sans-serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['"Figtree Variable"', 'system-ui', 'sans-serif'],
+        display: ['"Fraunces Variable"', 'Georgia', 'serif'],
       },
       boxShadow: {
         soft: '0 1px 2px rgba(52, 66, 51, 0.04), 0 8px 24px -6px rgba(52, 66, 51, 0.12)',
