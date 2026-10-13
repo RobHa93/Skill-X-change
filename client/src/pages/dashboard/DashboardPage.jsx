@@ -6,6 +6,7 @@ import { listingService } from '../../services/listing.service'
 import { formatUserLocation, getCantonNames } from '../../utils/cantons'
 import { getListingStatus } from '../../utils/helpers'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
+import VerifyEmailNotice from '../../components/shared/VerifyEmailNotice'
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -45,6 +46,8 @@ export default function DashboardPage() {
           {formatUserLocation(user?.location) || 'Kein Standort angegeben'}
         </p>
       </div>
+
+      <VerifyEmailNotice />
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

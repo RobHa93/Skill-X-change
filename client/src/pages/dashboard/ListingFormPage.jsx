@@ -12,6 +12,7 @@ import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import { useAuth } from '../../context/AuthContext'
+import VerifyEmailNotice from '../../components/shared/VerifyEmailNotice'
 
 const TYPE_OPTIONS = [
   { value: 'service', label: 'Dienstleistung' },
@@ -149,6 +150,7 @@ export default function ListingFormPage() {
         </h1>
       </div>
 
+      {!isEdit && <VerifyEmailNotice />}
       {error && <Alert type="error" message={error} dismissible />}
       {success && <Alert type="success" message={success} dismissible />}
 
@@ -319,7 +321,13 @@ export default function ListingFormPage() {
           {/* Submit */}
           <div className="flex gap-3 justify-end">
             <Link to="/dashboard/listings" className="btn-secondary">Abbrechen</Link>
-            <Button type="submit" loading={loading} className="gap-2">
+            <Button
+              type="submit"
+              loading={loading}
+              className="gap-2"
+              disabled={!isEdit && user?.emailVerified === false}
+              title={!isEdit && user?.emailVerified === false ? 'Bitte zuerst die E-Mail-Adresse bestätigen' : undefined}
+            >
               <Save className="h-4 w-4" />
               {isEdit ? 'Änderungen speichern' : 'Inserat erstellen'}
             </Button>

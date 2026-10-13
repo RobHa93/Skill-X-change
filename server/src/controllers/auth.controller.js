@@ -4,12 +4,13 @@ const crypto = require('crypto');
 const { getDb } = require('../config/firebase');
 const { sendMail } = require('../config/mailer');
 const { CANTON_CODES } = require('../utils/cantons');
-const { passwordResetMail } = require('../utils/email-templates');
+const { passwordResetMail, verifyEmailMail } = require('../utils/email-templates');
 
 const SALT_ROUNDS = 12;
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 const RESET_TOKEN_EXPIRES_MINUTES = 30;
+const VERIFY_TOKEN_EXPIRES_HOURS = 48;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -22,6 +23,48 @@ function signToken(user) {
 function safeUser(user) {
   const { passwordHash, ...rest } = user;
   return rest;
+}
+
+function hashToken(rawToken) {
+  return crypto.createHash('sha256').update(rawToken).digest('hex');
+}
+
+function frontendUrl() {
+  return process.env.FRONTEND_URL.split(',')[0].trim();
+}
+
+// Erstellt einen neuen Bestätigungslink (alte werden entwertet) und versendet ihn im Hintergrund.
+// In der DB liegt nur der SHA-256-Hash des Tokens – wie beim Passwort-Reset.
+async function issueEmailVerification(db, user) {
+  const oldTokens = await db.collection('emailVerificationTokens')
+    .where('userId', '==', user.id)
+    .where('used', '==', false)
+    .get();
+  if (!oldTokens.empty) {
+    const batch = db.batch();
+    oldTokens.forEach(doc => batch.update(doc.ref, { used: true }));
+    await batch.commit();
+  }
+
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenId = crypto.randomUUID();
+  await db.collection('emailVerificationTokens').doc(tokenId).set({
+    id: tokenId,
+    userId: user.id,
+    tokenHash: hashToken(rawToken),
+    expiresAt: new Date(Date.now() + VERIFY_TOKEN_EXPIRES_HOURS * 60 * 60 * 1000).toISOString(),
+    used: false,
+    createdAt: new Date().toISOString(),
+  });
+
+  const mail = verifyEmailMail({
+    firstName: user.firstName,
+    verifyUrl: `${frontendUrl()}/verify-email/${rawToken}`,
+    validHours: VERIFY_TOKEN_EXPIRES_HOURS,
+  });
+  sendMail({ to: user.email, ...mail }).catch(mailErr => {
+    console.error(`[Auth] Bestätigungs-Mail für Benutzer ${user.id} konnte nicht gesendet werden:`, mailErr.message);
+  });
 }
 
 // ─── Register ────────────────────────────────────────────────────────────────
@@ -66,11 +109,13 @@ async function register(req, res, next) {
       phone: phone || null,
       location: location || null,
       isBlocked: false,
+      emailVerified: false,
       createdAt: now,
       updatedAt: now,
     };
 
     await usersRef.doc(id).set(newUser);
+    await issueEmailVerification(db, newUser);
 
     const token = signToken(newUser);
 
@@ -236,4 +281,52 @@ async function resetPassword(req, res, next) {
   }
 }
 
-module.exports = { register, login, logout, me, forgotPassword, resetPassword };
+// ─── E-Mail-Bestätigung ──────────────────────────────────────────────────────
+
+async function verifyEmail(req, res, next) {
+  try {
+    const db = getDb();
+    const snapshot = await db.collection('emailVerificationTokens')
+      .where('tokenHash', '==', hashToken(req.body.token))
+      .where('used', '==', false)
+      .limit(1)
+      .get();
+
+    if (snapshot.empty) {
+      return res.status(400).json({ error: 'Dieser Bestätigungslink ist ungültig oder wurde bereits verwendet.' });
+    }
+
+    const tokenDoc = snapshot.docs[0];
+    const tokenData = tokenDoc.data();
+    await tokenDoc.ref.update({ used: true });
+
+    if (new Date(tokenData.expiresAt) < new Date()) {
+      return res.status(400).json({ error: 'Der Bestätigungslink ist abgelaufen. Bitte fordere im Dashboard einen neuen an.' });
+    }
+
+    const userRef = db.collection('users').doc(tokenData.userId);
+    const userDoc = await userRef.get();
+    if (!userDoc.exists) {
+      return res.status(400).json({ error: 'Dieser Bestätigungslink ist ungültig oder wurde bereits verwendet.' });
+    }
+
+    await userRef.update({ emailVerified: true, updatedAt: new Date().toISOString() });
+    return res.json({ message: 'Deine E-Mail-Adresse ist bestätigt.' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function resendVerification(req, res, next) {
+  try {
+    if (req.currentUser.emailVerified !== false) {
+      return res.status(400).json({ error: 'Deine E-Mail-Adresse ist bereits bestätigt.' });
+    }
+    await issueEmailVerification(getDb(), req.currentUser);
+    return res.json({ message: 'Wir haben dir einen neuen Bestätigungslink gesendet.' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { register, login, logout, me, forgotPassword, resetPassword, verifyEmail, resendVerification };

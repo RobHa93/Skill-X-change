@@ -25,6 +25,16 @@ export const authService = {
     return res.data
   },
 
+  async verifyEmail(token) {
+    const res = await api.post('/auth/verify-email', { token })
+    return res.data
+  },
+
+  async resendVerification() {
+    const res = await api.post('/auth/resend-verification')
+    return res.data
+  },
+
   async resetPassword(token, password) {
     const res = await api.post('/auth/reset-password', { token, password })
     return res.data

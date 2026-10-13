@@ -24,6 +24,7 @@ async function ownerWithListing(overrides = {}) {
   const owner = await registerUser(req);
   const res = await req('POST', '/listings', { token: owner.token, body: { ...rental, ...overrides } });
   assert.equal(res.status, 201, JSON.stringify(res.body));
+  sentMails.length = 0; // Bestätigungs-Mail der Registrierung ignorieren
   return { owner, listing: res.body.listing };
 }
 

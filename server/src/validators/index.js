@@ -79,6 +79,12 @@ const authValidators = {
     body('email').isEmail().normalizeEmail().withMessage('Ungültige E-Mail-Adresse.'),
     validate,
   ],
+  verifyEmail: [
+    body('token').isString().withMessage('Ungültiger Bestätigungslink.').bail()
+      .isLength({ min: 64, max: 64 }).withMessage('Ungültiger Bestätigungslink.')
+      .isHexadecimal().withMessage('Ungültiger Bestätigungslink.'),
+    validate,
+  ],
   resetPassword: [
     body('token').isString().withMessage('Token fehlt.').bail().notEmpty().withMessage('Token fehlt.'),
     body('password')

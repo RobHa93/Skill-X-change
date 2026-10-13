@@ -72,4 +72,24 @@ function passwordResetMail({ firstName, resetUrl, validMinutes }) {
   return { subject, html, text };
 }
 
-module.exports = { escapeHtml, contactRequestMail, passwordResetMail };
+function verifyEmailMail({ firstName, verifyUrl, validHours }) {
+  const subject = 'Bitte bestätige deine E-Mail-Adresse – skillXchange';
+  const html = layout(`
+    <h2 style="margin-top: 0;">Willkommen bei skillXchange</h2>
+    <p>Hallo ${escapeHtml(firstName)},</p>
+    <p>Bitte bestätige deine E-Mail-Adresse. Danach kannst du Inserate veröffentlichen.</p>
+    <p>${button(verifyUrl, 'E-Mail-Adresse bestätigen')}</p>
+    <p>Der Link ist ${validHours} Stunden gültig. Falls du dich nicht registriert hast, kannst du diese E-Mail ignorieren.</p>
+  `);
+  const text = [
+    `Hallo ${firstName},`,
+    '',
+    'Bitte bestätige deine E-Mail-Adresse über folgenden Link:',
+    verifyUrl,
+    '',
+    `Der Link ist ${validHours} Stunden gültig.`,
+  ].join('\n');
+  return { subject, html, text };
+}
+
+module.exports = { escapeHtml, contactRequestMail, passwordResetMail, verifyEmailMail };

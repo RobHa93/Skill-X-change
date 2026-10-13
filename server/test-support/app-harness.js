@@ -52,12 +52,15 @@ async function startServer() {
 
 const VALID_PASSWORD = 'Passwort123';
 
-async function registerUser(request, overrides = {}) {
+// Registriert über die echte API. Standardmässig wird die E-Mail danach als bestätigt markiert
+// (wie nach Klick auf den Bestätigungslink); mit { verified: false } bleibt das Konto unbestätigt.
+async function registerUser(request, overrides = {}, { verified = true } = {}) {
   const email = overrides.email || `user-${Math.random().toString(36).slice(2)}@example.ch`;
   const res = await request('POST', '/auth/register', {
     body: { email, password: VALID_PASSWORD, firstName: 'Test', lastName: 'User', ...overrides },
   });
   if (res.status !== 201) throw new Error(`Registrierung fehlgeschlagen: ${res.status} ${JSON.stringify(res.body)}`);
+  if (verified) db._seed('users', res.body.user.id, { ...db._read('users', res.body.user.id), emailVerified: true });
   return { ...res.body, email };
 }
 

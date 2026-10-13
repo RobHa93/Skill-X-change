@@ -2,6 +2,7 @@ const { randomUUID } = require('crypto');
 const { getDb } = require('../config/firebase');
 const { checkListingConsistency } = require('../utils/listing-options');
 const { publicDisplayName } = require('../utils/public-user');
+const { isEmailVerified } = require('../utils/account');
 
 // Felder, die der Besitzer setzen darf. status ist nur beim Ändern erlaubt (siehe updateListing).
 // Bewusst nicht enthalten: id, ownerId, providerType, isPromoted/promotion*, createdAt, images, subCategory
@@ -152,6 +153,13 @@ async function createListing(req, res, next) {
     const db = getDb();
     const id = randomUUID();
     const now = new Date().toISOString();
+
+    if (!isEmailVerified(req.currentUser)) {
+      return res.status(403).json({
+        error: 'Bitte bestätige zuerst deine E-Mail-Adresse, um Inserate zu veröffentlichen.',
+        code: 'EMAIL_NOT_VERIFIED',
+      });
+    }
 
     const fields = pickOwnerFields(req.body);
     const consistencyError = checkListingConsistency(fields);

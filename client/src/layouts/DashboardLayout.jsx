@@ -5,7 +5,7 @@ import Navbar from '../components/layout/Navbar'
 
 const links = [
   { to: '/dashboard', label: 'Übersicht', icon: LayoutDashboard, end: true },
-  { to: '/dashboard/listings', label: 'Meine Inserate', icon: List },
+  { to: '/dashboard/listings', label: 'Meine Inserate', icon: List, end: true },
   { to: '/dashboard/listings/new', label: 'Neues Inserat', icon: ListPlus },
   { to: '/dashboard/profile', label: 'Profil', icon: User },
 ]
