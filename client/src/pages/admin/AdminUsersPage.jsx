@@ -1,29 +1,23 @@
-import { useEffect, useState } from 'react'
-import { CheckCircle, XCircle, Shield, ShieldOff, Building } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { Shield, ShieldOff, Building, Search } from 'lucide-react'
 import { adminService } from '../../services/admin.service'
 import { formatDate, isAdminUser } from '../../utils/helpers'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
+import Pagination from '../../components/ui/Pagination'
+import { useAdminList } from './useAdminList'
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const fetchPage = useCallback(async params => {
+    const { users, total } = await adminService.getUsers(params)
+    return { items: users, total }
+  }, [])
+  const {
+    items: users, setItems: setUsers, total, page, setPage, totalPages,
+    searchInput, setSearchInput, initialLoading, refreshing, error, setError,
+  } = useAdminList(fetchPage)
   const [actionLoading, setActionLoading] = useState(null)
-
-  useEffect(() => { fetchUsers() }, [])
-
-  async function fetchUsers() {
-    try {
-      const { users } = await adminService.getUsers()
-      setUsers(users)
-    } catch {
-      setError('Benutzer konnten nicht geladen werden.')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   async function toggleBlock(user) {
     const newVal = !user.isBlocked
@@ -51,17 +45,29 @@ export default function AdminUsersPage() {
     }
   }
 
-  if (loading) return <LoadingSpinner />
+  if (initialLoading) return <LoadingSpinner />
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-gray-900">Benutzer ({users.length})</h2>
+        <h2 className="text-xl font-bold text-gray-900">Benutzer ({total})</h2>
+      </div>
+
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <input
+          type="search"
+          value={searchInput}
+          onChange={e => setSearchInput(e.target.value)}
+          placeholder="Name, E-Mail oder Firma suchen…"
+          aria-label="Name, E-Mail oder Firma suchen…"
+          className="input pl-9"
+        />
       </div>
 
       {error && <Alert type="error" message={error} dismissible />}
 
-      <div className="card overflow-hidden">
+      <div className={`card overflow-hidden transition-opacity ${refreshing ? 'opacity-60' : ''}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -134,7 +140,12 @@ export default function AdminUsersPage() {
             </tbody>
           </table>
         </div>
+        {users.length === 0 && (
+          <p className="px-4 py-10 text-center text-sm text-gray-500">Keine Benutzer gefunden.</p>
+        )}
       </div>
+
+      <Pagination page={page} totalPages={totalPages} onChange={setPage} />
     </div>
   )
 }

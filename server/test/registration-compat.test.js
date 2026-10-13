@@ -19,6 +19,18 @@ test('Registrierung ohne Telefonnummer funktioniert (Formular sendet leeren Stri
   assert.equal(res.body.user.passwordHash, undefined);
 });
 
+test('Registrierung speichert Kanton und Wohnort als Objekt', async () => {
+  const res = await req('POST', '/auth/register', {
+    body: { email: 'standort@example.ch', password: VALID_PASSWORD, firstName: 'A', lastName: 'B', location: { city: 'Aarau', canton: 'AG' } },
+  });
+  assert.equal(res.status, 201);
+  assert.deepEqual(res.body.user.location, { city: 'Aarau', canton: 'AG' });
+  const bad = await req('POST', '/auth/register', {
+    body: { email: 'standort2@example.ch', password: VALID_PASSWORD, firstName: 'A', lastName: 'B', location: { canton: 'XX' } },
+  });
+  assert.equal(bad.status, 422);
+});
+
 test('Schweizer Telefonformate werden akzeptiert, Unsinn abgelehnt', async () => {
   for (const phone of ['+41 79 123 45 67', '079 123 45 67', '062 844 12 34', '+41791234567']) {
     const res = await req('POST', '/auth/register', {

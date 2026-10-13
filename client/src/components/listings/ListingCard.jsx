@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { MapPin, TrendingUp, Wrench, BriefcaseBusiness, Truck, MonitorSmartphone, HandshakeIcon } from 'lucide-react'
-import { formatPrice, getFulfillmentLabel } from '../../utils/helpers'
+import { formatPrice, getFulfillmentLabel, getCategoryLabel } from '../../utils/helpers'
 import { getCantonName } from '../../utils/cantons'
 
 const FULFILLMENT_ICONS = {
@@ -54,7 +54,7 @@ export default function ListingCard({ listing }) {
           <span className={listing.type === 'service' ? 'badge-service' : 'badge-rental'}>
             {listing.type === 'service' ? 'Dienstleistung' : 'Vermietung'}
           </span>
-          <span className="text-xs text-gray-400">{listing.category}</span>
+          <span className="text-xs text-gray-400">{getCategoryLabel(listing.category, listing.type)}</span>
         </div>
 
         {/* Title */}

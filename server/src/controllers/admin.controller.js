@@ -6,12 +6,17 @@ const { isAdminUser } = require('../utils/roles');
 async function getAllUsers(req, res, next) {
   try {
     const db = getDb();
-    const { page = 1, limit = 50 } = req.query;
+    const { page = 1, limit = 50, search } = req.query;
     const snapshot = await db.collection('users').get();
 
-    const users = snapshot.docs
+    let users = snapshot.docs
       .map(d => { const { passwordHash, ...user } = d.data(); return user; })
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    if (search) {
+      const q = search.toLowerCase();
+      users = users.filter(u => [u.email, u.displayName, u.businessName]
+        .some(field => typeof field === 'string' && field.toLowerCase().includes(q)));
+    }
 
     const pageNum = page;
     const pageSize = limit;
@@ -104,10 +109,14 @@ async function blockUser(req, res, next) {
 async function getAllListings(req, res, next) {
   try {
     const db = getDb();
-    const { page = 1, limit = 50, status } = req.query;
+    const { page = 1, limit = 50, status, search } = req.query;
     const snapshot = await db.collection('listings').get();
     let listings = snapshot.docs.map(d => d.data());
     if (status) listings = listings.filter(l => l.status === status);
+    if (search) {
+      const q = search.toLowerCase();
+      listings = listings.filter(l => typeof l.title === 'string' && l.title.toLowerCase().includes(q));
+    }
     listings.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     const pageNum = page;
     const pageSize = limit;

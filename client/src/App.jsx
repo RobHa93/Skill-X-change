@@ -13,6 +13,7 @@ import ListingsPage from './pages/ListingsPage'
 import ListingDetailPage from './pages/ListingDetailPage'
 import TermsPage from './pages/TermsPage'
 import PrivacyPage from './pages/PrivacyPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 // Auth Pages
 import LoginPage from './pages/LoginPage'
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="/listings/:id" element={<ListingDetailPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
 
           {/* Auth Routes (guest only) */}
@@ -72,8 +74,6 @@ export default function App() {
             <Route path="listings" element={<AdminListingsPage />} />
           </Route>
 
-          {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

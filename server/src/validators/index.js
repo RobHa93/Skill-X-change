@@ -181,6 +181,7 @@ const adminListingValidators = {
   list: [
     ...paginationQuery({ maxLimit: 100 }),
     singleQuery('status').isIn(ADMIN_STATUSES).withMessage('Ungültiger Status.'),
+    singleQuery('search').trim().isLength({ max: 100 }).withMessage('Suchbegriff zu lang.'),
     validate,
   ],
   update: [
@@ -246,7 +247,11 @@ const userValidators = {
 };
 
 const adminValidators = {
-  listUsers: [...paginationQuery({ maxLimit: 100 }), validate],
+  listUsers: [
+    ...paginationQuery({ maxLimit: 100 }),
+    singleQuery('search').trim().isLength({ max: 100 }).withMessage('Suchbegriff zu lang.'),
+    validate,
+  ],
   userId: [
     param('id').isString().trim().notEmpty().isLength({ max: 128 }),
     validate,

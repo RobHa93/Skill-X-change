@@ -6,7 +6,7 @@ import {
   Truck, MonitorSmartphone, HandshakeIcon
 } from 'lucide-react'
 import { listingService } from '../services/listing.service'
-import { formatPrice, formatDate, getFulfillmentLabel, getListingStatus } from '../utils/helpers'
+import { formatPrice, formatDate, getFulfillmentLabel, getListingStatus, getCategoryLabel, publicDisplayName } from '../utils/helpers'
 import { useAuth } from '../context/AuthContext'
 import { getCantonName, getCantonNames } from '../utils/cantons'
 import LoadingSpinner from '../components/shared/LoadingSpinner'
@@ -57,7 +57,7 @@ export default function ListingDetailPage() {
           try {
             const { listing } = await listingService.getMyListing(id)
             const owner = listing.ownerId === user.id
-              ? { displayName: user.displayName, userType: user.userType, businessName: user.businessName, location: user.location }
+              ? { displayName: publicDisplayName(user), userType: user.userType, businessName: user.businessName, location: user.location }
               : undefined
             if (!cancelled) { setListing({ ...listing, owner }); setIsPreview(true) }
             return
@@ -128,7 +128,7 @@ export default function ListingDetailPage() {
               <span className={listing.type === 'service' ? 'badge-service' : 'badge-rental'}>
                 {listing.type === 'service' ? 'Dienstleistung' : 'Vermietung'}
               </span>
-              <span className="badge bg-gray-100 text-gray-600">{listing.category}</span>
+              <span className="badge bg-gray-100 text-gray-600">{getCategoryLabel(listing.category, listing.type)}</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">{listing.title}</h1>
@@ -245,7 +245,7 @@ export default function ListingDetailPage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-500">Kategorie</span>
-                <span className="font-medium text-gray-800">{listing.category}</span>
+                <span className="font-medium text-gray-800">{getCategoryLabel(listing.category, listing.type)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-500">Anbietertyp</span>

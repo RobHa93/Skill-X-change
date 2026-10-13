@@ -1,6 +1,7 @@
 const { randomUUID } = require('crypto');
 const { getDb } = require('../config/firebase');
 const { checkListingConsistency } = require('../utils/listing-options');
+const { publicDisplayName } = require('../utils/public-user');
 
 // Felder, die der Besitzer setzen darf. status ist nur beim Ändern erlaubt (siehe updateListing).
 // Bewusst nicht enthalten: id, ownerId, providerType, isPromoted/promotion*, createdAt, images, subCategory
@@ -127,7 +128,8 @@ async function getListing(req, res, next) {
     const ownerLocation = ownerData.location;
 
     const owner = {
-      displayName: ownerData.displayName,
+      // Nur "Vorname N." – der volle Name bleibt privat
+      displayName: publicDisplayName(ownerData),
       userType: ownerData.userType === 'business' ? 'business' : 'private',
       businessName: ownerData.businessName,
       isBusinessVerified: ownerData.isBusinessVerified,

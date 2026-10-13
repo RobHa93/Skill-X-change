@@ -69,6 +69,21 @@ test('Preisfilter schliesst Inserate "Nach Absprache" nicht fälschlich ein', as
   assert.deepEqual(res.body.listings.map(l => l.id), ['np2']);
 });
 
+test('Admin-Listen: Suche und Paginierung', async () => {
+  const { token } = await createAdmin(req);
+  await registerUser(req, { email: 'suche.treffer@example.ch', firstName: 'Zora', lastName: 'Zebra' });
+  const byMail = await req('GET', '/admin/users?search=suche.treffer', { token });
+  assert.deepEqual(byMail.body.users.map(u => u.email), ['suche.treffer@example.ch']);
+  const byName = await req('GET', '/admin/users?search=zora', { token });
+  assert.equal(byName.body.total, 1);
+  assert.equal(byName.body.users[0].passwordHash, undefined);
+
+  for (let i = 1; i <= 3; i++) await seedListing(`adm${i}`, { title: `Moderation Testinserat ${i}` });
+  const listings = await req('GET', '/admin/listings?search=moderation%20test&limit=2&page=2', { token });
+  assert.equal(listings.body.total, 3);
+  assert.equal(listings.body.listings.length, 1);
+});
+
 test('Admin-Listen validieren page/limit/status', async () => {
   const { token } = await createAdmin(req);
   assert.equal((await req('GET', '/admin/users?page=abc', { token })).status, 422);

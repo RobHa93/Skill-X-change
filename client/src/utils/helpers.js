@@ -117,3 +117,27 @@ const FULFILLMENT_LABELS = {
 export function getFulfillmentLabel(value) {
   return FULFILLMENT_LABELS[value] || value
 }
+
+export function getListingTypeLabel(type) {
+  return type === 'service' ? 'Dienstleistung' : type === 'rental' ? 'Vermietung' : type
+}
+
+// Lesbare Kategorie statt Rohwert (z. B. "fest" → "Fest / Party"); ohne Typ wird in beiden Listen gesucht
+export function getCategoryLabel(category, type) {
+  const lists = type ? [LISTING_CATEGORIES[type] || []] : Object.values(LISTING_CATEGORIES)
+  for (const list of lists) {
+    const match = list.find(c => c.value === category)
+    if (match) return match.label
+  }
+  return category
+}
+
+// Öffentlicher Anbietername wie im Backend: "Vorname N."
+export function publicDisplayName(user) {
+  if (!user) return 'Anbieter'
+  const parts = String(user.displayName || '').trim().split(/\s+/).filter(Boolean)
+  const first = (user.firstName || parts[0] || '').trim()
+  const last = (user.lastName || parts.slice(1).join(' ') || '').trim()
+  if (!first) return 'Anbieter'
+  return last ? `${first} ${last.charAt(0).toUpperCase()}.` : first
+}

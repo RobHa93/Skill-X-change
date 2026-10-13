@@ -1,31 +1,35 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { TrendingUp, Eye, EyeOff, Trash2, ExternalLink } from 'lucide-react'
+import { TrendingUp, Eye, EyeOff, Trash2, ExternalLink, Search } from 'lucide-react'
 import { adminService } from '../../services/admin.service'
 import { formatDate, formatPrice, getListingStatus } from '../../utils/helpers'
 import { getCantonNames } from '../../utils/cantons'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
+import Select from '../../components/ui/Select'
+import Pagination from '../../components/ui/Pagination'
+import { useAdminList } from './useAdminList'
+
+const STATUS_FILTER = [
+  { value: '', label: 'Alle Status' },
+  { value: 'active', label: 'Aktiv' },
+  { value: 'inactive', label: 'Inaktiv' },
+  { value: 'suspended', label: 'Gesperrt (Moderation)' },
+  { value: 'deleted', label: 'Gelöscht' },
+]
 
 export default function AdminListingsPage() {
-  const [listings, setListings] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const fetchPage = useCallback(async params => {
+    const { listings, total } = await adminService.getListings(params)
+    return { items: listings, total }
+  }, [])
+  const {
+    items: listings, setItems: setListings, total, page, setPage, totalPages,
+    searchInput, setSearchInput, initialLoading, refreshing, error, setError,
+  } = useAdminList(fetchPage, statusFilter ? { status: statusFilter } : {})
   const [actionLoading, setActionLoading] = useState(null)
-
-  useEffect(() => { fetchListings() }, [])
-
-  async function fetchListings() {
-    try {
-      const { listings } = await adminService.getListings()
-      setListings(listings)
-    } catch {
-      setError('Inserate konnten nicht geladen werden.')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   async function toggleStatus(listing) {
     // Moderation: sperren (Besitzer kann nicht selbst reaktivieren) oder gesperrte wieder freigeben.
@@ -74,15 +78,32 @@ export default function AdminListingsPage() {
     }
   }
 
-  if (loading) return <LoadingSpinner />
+  if (initialLoading) return <LoadingSpinner />
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold text-gray-900">Inserate ({listings.length})</h2>
+      <h2 className="text-xl font-bold text-gray-900">Inserate ({total})</h2>
+
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <input
+            type="search"
+            value={searchInput}
+            onChange={e => setSearchInput(e.target.value)}
+            placeholder="Titel suchen…"
+            aria-label="Inserate nach Titel suchen"
+            className="input pl-9"
+          />
+        </div>
+        <div className="sm:w-56">
+          <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} options={STATUS_FILTER} aria-label="Nach Status filtern" />
+        </div>
+      </div>
 
       {error && <Alert type="error" message={error} dismissible />}
 
-      <div className="card overflow-hidden">
+      <div className={`card overflow-hidden transition-opacity ${refreshing ? 'opacity-60' : ''}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -166,7 +187,12 @@ export default function AdminListingsPage() {
             </tbody>
           </table>
         </div>
+        {listings.length === 0 && (
+          <p className="px-4 py-10 text-center text-sm text-gray-500">Keine Inserate gefunden.</p>
+        )}
       </div>
+
+      <Pagination page={page} totalPages={totalPages} onChange={setPage} />
     </div>
   )
 }

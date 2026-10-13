@@ -2,12 +2,16 @@ import { useEffect, useState, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal, X, Search } from 'lucide-react'
 import { listingService } from '../services/listing.service'
-import { LISTING_CATEGORIES, FULFILLMENT_TYPES } from '../utils/helpers'
+import { LISTING_CATEGORIES, FULFILLMENT_TYPES, getCategoryLabel, getFulfillmentLabel, getErrorMessage } from '../utils/helpers'
 import { ACTIVE_CANTONS } from '../utils/cantons'
 import ListingCard from '../components/listings/ListingCard'
 import LoadingSpinner from '../components/shared/LoadingSpinner'
 import Alert from '../components/shared/Alert'
 import Select from '../components/ui/Select'
+import Pagination from '../components/ui/Pagination'
+
+const PAGE_SIZE = 20
+const PRICE_PATTERN = /^\d+(\.\d{1,2})?$/
 
 const TYPE_OPTIONS = [
   { value: '', label: 'Alle Typen' },
@@ -63,8 +67,11 @@ export default function ListingsPage() {
   const sort = searchParams.get('sort') || ''
   const minPrice = searchParams.get('minPrice') || ''
   const maxPrice = searchParams.get('maxPrice') || ''
+  const page = Math.max(1, parseInt(searchParams.get('page'), 10) || 1)
 
   const [localSearch, setLocalSearch] = useState(search)
+  // Preisfelder lokal halten und erst nach kurzer Tipp-Pause übernehmen (nicht ein Request pro Tastendruck)
+  const [priceInput, setPriceInput] = useState({ minPrice, maxPrice })
 
   const fetchListings = useCallback(async () => {
     setLoading(true)
@@ -79,23 +86,53 @@ export default function ListingsPage() {
       if (sort) params.sort = sort
       if (minPrice) params.minPrice = minPrice
       if (maxPrice) params.maxPrice = maxPrice
+      params.page = page
+      params.limit = PAGE_SIZE
 
       const data = await listingService.getListings(params)
       setListings(data.listings)
       setTotal(data.total)
-    } catch {
-      setError('Inserate konnten nicht geladen werden.')
+    } catch (err) {
+      setListings([])
+      setTotal(0)
+      setError(err.response?.status === 422
+        ? `Ungültiger Filter: ${getErrorMessage(err)}`
+        : 'Inserate konnten nicht geladen werden.')
     } finally {
       setLoading(false)
     }
-  }, [search, type, category, canton, fulfillmentType, sort, minPrice, maxPrice])
+  }, [search, type, category, canton, fulfillmentType, sort, minPrice, maxPrice, page])
 
   useEffect(() => { fetchListings() }, [fetchListings])
+
+  // URL → Eingabefelder (z. B. bei "Filter zurücksetzen" oder Zurück-Navigation)
+  useEffect(() => { setPriceInput({ minPrice, maxPrice }) }, [minPrice, maxPrice])
+
+  // Eingabefelder → URL, verzögert und nur gültige Werte
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      for (const key of ['minPrice', 'maxPrice']) {
+        const value = priceInput[key].trim()
+        const current = key === 'minPrice' ? minPrice : maxPrice
+        if (value === current) continue
+        if (value === '' || PRICE_PATTERN.test(value)) updateParam(key, value)
+      }
+    }, 500)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [priceInput])
+
+  function changePage(nextPage) {
+    updateParam('page', nextPage > 1 ? String(nextPage) : '')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   function updateParam(key, value) {
     const params = Object.fromEntries(searchParams.entries())
     if (value) params[key] = value
     else delete params[key]
+    // Jede Filteränderung beginnt wieder auf Seite 1
+    if (key !== 'page') delete params.page
     // Kategorie zurücksetzen wenn Typ geändert wird
     if (key === 'type') delete params.category
     // fulfillmentType zurücksetzen wenn Typ geändert wird (ggf. unpassende Option)
@@ -110,8 +147,11 @@ export default function ListingsPage() {
 
   function clearFilters() {
     setLocalSearch('')
+    setPriceInput({ minPrice: '', maxPrice: '' })
     setSearchParams({})
   }
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   const hasFilters = search || type || category || canton || fulfillmentType || sort || minPrice || maxPrice
   const categoryOptions = type
@@ -193,16 +233,16 @@ export default function ListingsPage() {
               />
               <input
                 type="number"
-                value={minPrice}
-                onChange={e => updateParam('minPrice', e.target.value)}
+                value={priceInput.minPrice}
+                onChange={e => setPriceInput(p => ({ ...p, minPrice: e.target.value }))}
                 placeholder="Preis von (CHF)"
                 className="input text-sm"
                 min="0"
               />
               <input
                 type="number"
-                value={maxPrice}
-                onChange={e => updateParam('maxPrice', e.target.value)}
+                value={priceInput.maxPrice}
+                onChange={e => setPriceInput(p => ({ ...p, maxPrice: e.target.value }))}
                 placeholder="Preis bis (CHF)"
                 className="input text-sm"
                 min="0"
@@ -218,9 +258,9 @@ export default function ListingsPage() {
             <div className="flex flex-wrap gap-1.5">
               {search && <FilterChip label={`Suche: "${search}"`} onRemove={() => { setLocalSearch(''); updateParam('search', '') }} />}
               {type && <FilterChip label={type === 'service' ? 'Dienstleistungen' : 'Vermietungen'} onRemove={() => updateParam('type', '')} />}
-              {category && <FilterChip label={category} onRemove={() => updateParam('category', '')} />}
+              {category && <FilterChip label={getCategoryLabel(category, type)} onRemove={() => updateParam('category', '')} />}
               {canton && <FilterChip label={`Kanton: ${canton}`} onRemove={() => updateParam('canton', '')} />}
-              {fulfillmentType && <FilterChip label={fulfillmentType} onRemove={() => updateParam('fulfillmentType', '')} />}
+              {fulfillmentType && <FilterChip label={getFulfillmentLabel(fulfillmentType)} onRemove={() => updateParam('fulfillmentType', '')} />}
               {minPrice && <FilterChip label={`Ab CHF ${minPrice}`} onRemove={() => updateParam('minPrice', '')} />}
               {maxPrice && <FilterChip label={`Bis CHF ${maxPrice}`} onRemove={() => updateParam('maxPrice', '')} />}
             </div>
@@ -246,11 +286,19 @@ export default function ListingsPage() {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {listings.map(listing => (
-            <ListingCard key={listing.id} listing={listing} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {listings.map(listing => (
+              <ListingCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+          <Pagination page={page} totalPages={totalPages} onChange={changePage} className="mt-10" />
+          {totalPages > 1 && (
+            <p className="text-center text-sm text-gray-500 mt-3">
+              Seite {page} von {totalPages}
+            </p>
+          )}
+        </>
       )}
     </div>
   )

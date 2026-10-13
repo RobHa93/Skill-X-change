@@ -8,6 +8,9 @@ import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Select from '../components/ui/Select'
 import BrandIcon from '../components/shared/BrandIcon'
+import { ACTIVE_CANTONS } from '../utils/cantons'
+
+const cantonOptions = ACTIVE_CANTONS.map(c => ({ value: c.code, label: `${c.code} – ${c.name}` }))
 
 const userTypeOptions = [
   { value: 'private', label: 'Privatperson' },
@@ -21,7 +24,7 @@ export default function RegisterPage() {
     firstName: '', lastName: '', email: '',
     password: '', confirmPassword: '',
     userType: 'private', businessName: '',
-    phone: '', location: '',
+    phone: '', city: '', canton: '',
   })
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -43,7 +46,7 @@ export default function RegisterPage() {
     if (!/[A-Z]/.test(form.password)) errors.password = 'Mindestens ein Grossbuchstabe'
     if (!/[0-9]/.test(form.password)) errors.password = 'Mindestens eine Zahl'
     if (form.password !== form.confirmPassword) errors.confirmPassword = 'Passwörter stimmen nicht überein'
-    if (!form.location.trim()) errors.location = 'Standort erforderlich'
+    if (!form.canton) errors.canton = 'Bitte wähle deinen Kanton'
     if (form.userType === 'business' && !form.businessName.trim()) {
       errors.businessName = 'Firmenname erforderlich für gewerbliche Anmeldung'
     }
@@ -61,8 +64,8 @@ export default function RegisterPage() {
 
     setLoading(true)
     try {
-      const { confirmPassword, ...data } = form
-      await register(data)
+      const { confirmPassword, city, canton, ...rest } = form
+      await register({ ...rest, location: { city: city.trim(), canton } })
       navigate('/dashboard')
     } catch (err) {
       setError(getErrorMessage(err))
@@ -141,14 +144,26 @@ export default function RegisterPage() {
               autoComplete="email"
             />
 
-            <Input
-              label="Standort / Region"
-              name="location"
-              value={form.location}
-              onChange={handleChange}
-              error={fieldErrors.location}
-              placeholder="z. B. Zürich, Bern, Luzern…"
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Select
+                label="Kanton"
+                name="canton"
+                value={form.canton}
+                onChange={handleChange}
+                options={cantonOptions}
+                placeholder="Kanton wählen…"
+                error={fieldErrors.canton}
+              />
+              <Input
+                label="Wohnort (optional)"
+                name="city"
+                value={form.city}
+                onChange={handleChange}
+                placeholder="z. B. Aarau"
+                autoComplete="address-level2"
+                hint="Nicht öffentlich – sichtbar ist nur der Kanton"
+              />
+            </div>
 
             <Input
               label="Telefon (optional)"

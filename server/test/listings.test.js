@@ -203,6 +203,10 @@ test('öffentliche Antworten enthalten keine Kontakt-E-Mail und keine internen F
   assert.equal(detail.body.listing.promotionType, undefined);
   assert.equal(detail.body.listing.contactPhone, '079 123 45 67');
   assert.equal(detail.body.listing.owner.email, undefined);
+  // Öffentlicher Name nur "Vorname N." (registerUser legt "Test User" an)
+  assert.equal(detail.body.listing.owner.displayName, 'Test U.');
+  assert.ok(!JSON.stringify(detail.body).includes('"User"'));
+  assert.equal(detail.body.listing.owner.lastName, undefined);
 
   const list = await req('GET', '/listings?limit=50');
   for (const l of list.body.listings) {

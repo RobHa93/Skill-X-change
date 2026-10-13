@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ListPlus, Pencil, Trash2, Eye, EyeOff, TrendingUp } from 'lucide-react'
 import { listingService } from '../../services/listing.service'
-import { formatPrice, formatDate, getListingStatus } from '../../utils/helpers'
+import { formatPrice, formatDate, getListingStatus, getCategoryLabel } from '../../utils/helpers'
 import { getCantonNames } from '../../utils/cantons'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
@@ -89,7 +89,7 @@ export default function MyListingsPage() {
                 </div>
                 <p className="text-sm text-gray-500">
                   {listing.type === 'service' ? 'Dienstleistung' : 'Vermietung'} ·{' '}
-                  {listing.category} ·{' '}
+                  {getCategoryLabel(listing.category, listing.type)} ·{' '}
                   {formatPrice(listing.price, listing.priceType)} ·{' '}
                   {getCantonNames(listing.availableInCantons) || listing.location}
                 </p>
