@@ -299,7 +299,7 @@ export default function ListingFormPage() {
                         onChange={() => toggleCanton(canton.code)}
                         className="sr-only"
                       />
-                      <span className="w-7 font-mono text-xs text-gray-400">{canton.code}</span>
+                      <span className="w-7 font-mono text-xs text-gray-500">{canton.code}</span>
                       <span className="truncate">{canton.name}</span>
                     </label>
                   )

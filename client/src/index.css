@@ -76,6 +76,19 @@
     @apply badge bg-accent-50 text-accent-700 border border-accent-200;
   }
 
+  /* Rechtstexte (AGB, Datenschutz) – ohne Typography-Plugin */
+  .legal h2 {
+    @apply font-display text-xl font-semibold text-ink mt-8 mb-2;
+  }
+
+  .legal p {
+    @apply text-gray-700 leading-relaxed mb-3 max-w-prose;
+  }
+
+  .legal ul {
+    @apply list-disc pl-5 space-y-1.5 mb-3 text-gray-700 max-w-prose;
+  }
+
   /* Scroll-Reveal: wird von <Reveal> gesteuert */
   .reveal {
     opacity: 0;

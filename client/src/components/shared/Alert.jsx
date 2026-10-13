@@ -7,16 +7,16 @@ const variants = {
     icon: <XCircle className="h-5 w-5 text-red-500 flex-shrink-0" />,
   },
   success: {
-    container: 'bg-green-50 border-green-200 text-green-800',
-    icon: <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0" />,
+    container: 'bg-primary-50 border-primary-200 text-primary-800',
+    icon: <CheckCircle className="h-5 w-5 text-primary-600 flex-shrink-0" />,
   },
   warning: {
     container: 'bg-amber-50 border-amber-200 text-amber-800',
-    icon: <AlertCircle className="h-5 w-5 text-amber-500 flex-shrink-0" />,
+    icon: <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0" />,
   },
   info: {
-    container: 'bg-blue-50 border-blue-200 text-blue-800',
-    icon: <Info className="h-5 w-5 text-blue-500 flex-shrink-0" />,
+    container: 'bg-cream border-primary-100 text-gray-700',
+    icon: <Info className="h-5 w-5 text-primary-600 flex-shrink-0" />,
   },
 }
 
@@ -26,13 +26,13 @@ export default function Alert({ type = 'info', message, dismissible = false }) {
   const { container, icon } = variants[type] || variants.info
 
   return (
-    <div className={`flex items-start gap-3 p-4 rounded-lg border text-sm ${container}`} role="alert">
+    <div className={`flex items-start gap-3 p-4 rounded-xl border text-sm ${container}`} role={type === 'error' ? 'alert' : 'status'}>
       {icon}
       <p className="flex-1">{message}</p>
       {dismissible && (
         <button
           onClick={() => setVisible(false)}
-          className="flex-shrink-0 ml-auto opacity-70 hover:opacity-100"
+          className="flex-shrink-0 ml-auto rounded-full p-0.5 opacity-70 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
           aria-label="Schliessen"
         >
           <X className="h-4 w-4" />

@@ -7,6 +7,7 @@ import { getCantonNames } from '../../utils/cantons'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
+import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Select from '../../components/ui/Select'
 import Pagination from '../../components/ui/Pagination'
 import { useAdminList } from './useAdminList'
@@ -46,18 +47,39 @@ export default function AdminListingsPage() {
     }
   }
 
-  async function deleteListing(listing) {
-    if (!confirm(`Inserat "${listing.title}" wirklich löschen?`)) return
+  // Löschen erst nach Bestätigung im Dialog
+  const [pendingDelete, setPendingDelete] = useState(null)
+
+  function deleteListing(listing) {
+    setPendingDelete(listing)
+  }
+
+  async function confirmDelete() {
+    const listing = pendingDelete
     setActionLoading(listing.id + '-delete')
     try {
       await adminService.updateListing(listing.id, { status: 'deleted' })
       setListings(ls => ls.filter(l => l.id !== listing.id))
+      setPendingDelete(null)
     } catch {
       setError('Aktion fehlgeschlagen.')
+      setPendingDelete(null)
     } finally {
       setActionLoading(null)
     }
   }
+
+  const deleteDialog = (
+    <ConfirmDialog
+      open={Boolean(pendingDelete)}
+      title="Inserat löschen?"
+      message={pendingDelete ? `«${pendingDelete.title}» wird gelöscht und ist nicht mehr auffindbar. Bilder werden ebenfalls entfernt.` : ''}
+      confirmLabel="Löschen"
+      loading={Boolean(pendingDelete && actionLoading === pendingDelete.id + '-delete')}
+      onConfirm={confirmDelete}
+      onCancel={() => setPendingDelete(null)}
+    />
+  )
 
   async function togglePromote(listing) {
     const isCurrentlyPromoted = listing.isPromoted
@@ -86,7 +108,7 @@ export default function AdminListingsPage() {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
           <input
             type="search"
             value={searchInput}
@@ -128,7 +150,7 @@ export default function AdminListingsPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-400">{getCantonNames(listing.availableInCantons) || listing.location}</p>
+                    <p className="text-xs text-gray-500">{getCantonNames(listing.availableInCantons) || listing.location}</p>
                   </td>
                   <td className="px-4 py-3">
                     <span className={listing.type === 'service' ? 'badge-service' : 'badge-rental'}>
@@ -193,6 +215,7 @@ export default function AdminListingsPage() {
       </div>
 
       <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+      {deleteDialog}
     </div>
   )
 }

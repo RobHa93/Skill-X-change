@@ -54,7 +54,7 @@ export default function AdminUsersPage() {
       </div>
 
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
         <input
           type="search"
           value={searchInput}
@@ -85,7 +85,7 @@ export default function AdminUsersPage() {
                   <td className="px-4 py-3">
                     <p className="font-medium text-gray-900">{user.displayName}</p>
                     <p className="text-gray-500 text-xs">{user.email}</p>
-                    {user.businessName && <p className="text-gray-400 text-xs">{user.businessName}</p>}
+                    {user.businessName && <p className="text-gray-500 text-xs">{user.businessName}</p>}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`badge ${

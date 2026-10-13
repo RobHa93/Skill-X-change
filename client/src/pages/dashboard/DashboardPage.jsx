@@ -75,7 +75,7 @@ export default function DashboardPage() {
               </h3>
               <p className="text-sm text-gray-500">Dienstleistung oder Vermietung anbieten</p>
             </div>
-            <ArrowRight className="h-5 w-5 text-gray-400 ml-auto group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="h-5 w-5 text-gray-500 ml-auto group-hover:translate-x-1 transition-transform" />
           </div>
         </Link>
 
@@ -90,7 +90,7 @@ export default function DashboardPage() {
               </h3>
               <p className="text-sm text-gray-500">{listings.length} Inserat{listings.length !== 1 ? 'e' : ''}</p>
             </div>
-            <ArrowRight className="h-5 w-5 text-gray-400 ml-auto group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="h-5 w-5 text-gray-500 ml-auto group-hover:translate-x-1 transition-transform" />
           </div>
         </Link>
       </div>

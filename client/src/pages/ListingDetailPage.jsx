@@ -15,11 +15,11 @@ import ContactModal from '../components/listings/ContactModal'
 import ListingGallery from '../components/listings/ListingGallery'
 
 const FULFILLMENT_ICONS = {
-  pickup: <Truck className="h-4 w-4 text-gray-400" />,
-  delivery: <Truck className="h-4 w-4 text-gray-400" />,
-  onsite: <MapPin className="h-4 w-4 text-gray-400" />,
-  remote: <MonitorSmartphone className="h-4 w-4 text-gray-400" />,
-  by_agreement: <HandshakeIcon className="h-4 w-4 text-gray-400" />,
+  pickup: <Truck className="h-4 w-4 text-gray-500" />,
+  delivery: <Truck className="h-4 w-4 text-gray-500" />,
+  onsite: <MapPin className="h-4 w-4 text-gray-500" />,
+  remote: <MonitorSmartphone className="h-4 w-4 text-gray-500" />,
+  by_agreement: <HandshakeIcon className="h-4 w-4 text-gray-500" />,
 }
 
 function ownerCantonLabel(owner) {
@@ -139,7 +139,7 @@ export default function ListingDetailPage() {
             <div className="flex flex-wrap gap-4 text-sm text-gray-500 mb-6">
               {availableCantons && (
                 <span className="flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4 text-gray-400" />
+                  <MapPin className="h-4 w-4 text-gray-500" />
                   Verfügbar in: {availableCantons}
                 </span>
               )}
@@ -150,7 +150,7 @@ export default function ListingDetailPage() {
                 </span>
               )}
               <span className="flex items-center gap-1.5">
-                <Calendar className="h-4 w-4 text-gray-400" />
+                <Calendar className="h-4 w-4 text-gray-500" />
                 {formatDate(listing.createdAt)}
               </span>
             </div>

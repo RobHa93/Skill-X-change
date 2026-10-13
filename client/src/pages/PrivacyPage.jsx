@@ -7,9 +7,9 @@ export default function PrivacyPage() {
       <Link to="/" className="inline-flex items-center gap-2 text-primary-600 text-sm font-medium mb-8 hover:text-primary-700">
         <ArrowLeft className="h-4 w-4" />Zurück zur Startseite
       </Link>
-      <div className="card p-8 prose prose-gray max-w-none">
+      <div className="card p-6 sm:p-10 legal">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">Datenschutzerklärung</h1>
-        <p className="text-sm text-gray-400 mb-8">Stand: {new Date().getFullYear()} – Platzhalter, noch nicht rechtskräftig</p>
+        <p className="text-sm text-gray-500 mb-8">Stand: {new Date().getFullYear()} – Platzhalter, noch nicht rechtskräftig</p>
 
         <h2>1. Verantwortliche Stelle</h2>
         <p>skillXchange ist verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Plattform.</p>

@@ -191,7 +191,7 @@ export default function RegisterPage() {
                 />
                 <button
                   type="button"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600"
                   onClick={() => setShowPassword(s => !s)}
                   aria-label="Passwort umschalten"
                 >
@@ -199,7 +199,7 @@ export default function RegisterPage() {
                 </button>
               </div>
               {fieldErrors.password && <p className="text-sm text-red-600">{fieldErrors.password}</p>}
-              <p className="text-xs text-gray-400 flex items-center gap-1">
+              <p className="text-xs text-gray-500 flex items-center gap-1">
                 <Info className="h-3.5 w-3.5" />
                 Mindestens 8 Zeichen, 1 Grossbuchstabe, 1 Zahl
               </p>
@@ -217,7 +217,7 @@ export default function RegisterPage() {
             />
 
             {/* Legal notice */}
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <p className="text-xs text-gray-500 leading-relaxed">
               Mit der Registrierung stimmst du unseren{' '}
               <Link to="/terms" className="underline hover:text-gray-600">AGB</Link>{' '}
               und der{' '}

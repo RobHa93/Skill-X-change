@@ -67,7 +67,7 @@ export default function ListingCard({ listing }) {
           <span className={listing.type === 'service' ? 'badge-service' : 'badge-rental'}>
             {listing.type === 'service' ? 'Dienstleistung' : 'Vermietung'}
           </span>
-          <span className="text-xs text-gray-400">{getCategoryLabel(listing.category, listing.type)}</span>
+          <span className="text-xs text-gray-500">{getCategoryLabel(listing.category, listing.type)}</span>
         </div>
 
         {/* Title */}
@@ -87,7 +87,7 @@ export default function ListingCard({ listing }) {
             {locationLabel ? (
               <span className="truncate">
                 {locationLabel}
-                {extraCantons && <span className="ml-1 text-xs text-gray-400">{extraCantons}</span>}
+                {extraCantons && <span className="ml-1 text-xs text-gray-500">{extraCantons}</span>}
               </span>
             ) : (
               <span className="text-gray-300 italic text-xs">Kanton nicht angegeben</span>
@@ -100,7 +100,7 @@ export default function ListingCard({ listing }) {
 
         {/* Fulfillment + Provider */}
         <div className="flex items-center justify-between mt-2">
-          <div className="flex items-center gap-1.5 text-xs text-gray-400">
+          <div className="flex items-center gap-1.5 text-xs text-gray-500">
             {listing.providerType === 'business' ? (
               <>
                 <BriefcaseBusiness className="h-3.5 w-3.5" />
@@ -114,7 +114,7 @@ export default function ListingCard({ listing }) {
             )}
           </div>
           {fulfillment && (
-            <div className="flex items-center gap-1 text-xs text-gray-400">
+            <div className="flex items-center gap-1 text-xs text-gray-500">
               {FULFILLMENT_ICONS[fulfillment]}
               <span>{getFulfillmentLabel(fulfillment)}</span>
             </div>

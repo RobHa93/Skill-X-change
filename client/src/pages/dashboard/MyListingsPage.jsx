@@ -7,6 +7,7 @@ import { getCantonNames } from '../../utils/cantons'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
+import ConfirmDialog from '../../components/ui/ConfirmDialog'
 
 export default function MyListingsPage() {
   const [listings, setListings] = useState([])
@@ -41,18 +42,39 @@ export default function MyListingsPage() {
     }
   }
 
-  async function deleteListing(listing) {
-    if (!confirm(`Inserat "${listing.title}" wirklich löschen?`)) return
+  // Löschen erst nach Bestätigung im Dialog
+  const [pendingDelete, setPendingDelete] = useState(null)
+
+  function deleteListing(listing) {
+    setPendingDelete(listing)
+  }
+
+  async function confirmDelete() {
+    const listing = pendingDelete
     setActionLoading(listing.id + '-delete')
     try {
       await listingService.deleteListing(listing.id)
       setListings(ls => ls.filter(l => l.id !== listing.id))
+      setPendingDelete(null)
     } catch {
       setError('Inserat konnte nicht gelöscht werden.')
+      setPendingDelete(null)
     } finally {
       setActionLoading(null)
     }
   }
+
+  const deleteDialog = (
+    <ConfirmDialog
+      open={Boolean(pendingDelete)}
+      title="Inserat löschen?"
+      message={pendingDelete ? `«${pendingDelete.title}» wird gelöscht und ist nicht mehr auffindbar. Bilder werden ebenfalls entfernt.` : ''}
+      confirmLabel="Löschen"
+      loading={Boolean(pendingDelete && actionLoading === pendingDelete.id + '-delete')}
+      onConfirm={confirmDelete}
+      onCancel={() => setPendingDelete(null)}
+    />
+  )
 
   if (loading) return <LoadingSpinner />
 
@@ -93,7 +115,7 @@ export default function MyListingsPage() {
                   {formatPrice(listing.price, listing.priceType)} ·{' '}
                   {getCantonNames(listing.availableInCantons) || listing.location}
                 </p>
-                <p className="text-xs text-gray-400 mt-1">Erstellt {formatDate(listing.createdAt)}</p>
+                <p className="text-xs text-gray-500 mt-1">Erstellt {formatDate(listing.createdAt)}</p>
               </div>
 
               <div className="flex items-center gap-2 flex-shrink-0">
@@ -138,6 +160,7 @@ export default function MyListingsPage() {
           ))}
         </div>
       )}
+      {deleteDialog}
     </div>
   )
 }
