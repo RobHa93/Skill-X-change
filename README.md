@@ -87,7 +87,7 @@ Frontend läuft auf http://localhost:5173 und proxyt API-Anfragen zu http://loca
 | `/api/auth/login`                 | POST    | –     | Login, gibt JWT zurück               |
 | `/api/auth/me`                    | GET     | JWT   | Eigenes Profil                       |
 | `/api/auth/forgot-password`       | POST    | –     | Passwort-Reset-E-Mail senden         |
-| `/api/auth/reset-password/:token` | PATCH   | –     | Passwort zurücksetzen                |
+| `/api/auth/reset-password`        | POST    | –     | Passwort zurücksetzen (Token im Body) |
 | `/api/users/me`                   | GET     | JWT   | Benutzerdaten                        |
 | `/api/users/me`                   | PATCH   | JWT   | Benutzerdaten aktualisieren          |
 | `/api/users/me/listings`          | GET     | JWT   | Eigene Inserate                      |
@@ -115,11 +115,37 @@ Frontend läuft auf http://localhost:5173 und proxyt API-Anfragen zu http://loca
 - Soft-Delete für Inserate
 - Admin-Bereich nur für verifizierte Admins
 
+## Rollen und Sitzungen
+
+- `role` (`user` | `admin`) ist die **Berechtigung**, `userType` (`private` | `business`) nur der **Kontotyp**.
+  Benutzer können ihre Rolle nie selbst setzen – weder bei der Registrierung noch im Profil.
+- Rolle, Sperre (`isBlocked`) und `tokenVersion` werden **bei jedem Request aus Firestore gelesen**,
+  nicht aus dem JWT. Sperren und Rollenentzug wirken dadurch sofort.
+- Ein Passwort-Reset erhöht `tokenVersion` und beendet damit alle bestehenden Sitzungen.
+- Übergang: Ältere Admin-Konten mit `userType: "admin"` gelten weiterhin als Admin,
+  bis die Migration ausgeführt wurde:
+
+```bash
+cd server
+node scripts/migrate-roles.js          # Probelauf – zeigt Änderungen und alle Admin-Konten
+node scripts/migrate-roles.js --apply  # schreibt die Änderungen
+```
+
+## Tests
+
+```bash
+cd server
+npm test
+```
+
+Die Tests starten die echte Express-App mit einer In-Memory-Fake-Datenbank
+(`server/test-support/`) – es wird nie auf Firestore oder SMTP zugegriffen.
+
 ## Erste Schritte nach Installation
 
 1. Backend und Frontend starten
 2. Registrieren unter http://localhost:5173/register
-3. In Firestore beim Benutzer-Dokument `userType: "admin"` setzen → Admin-Zugang
+3. In Firestore beim Benutzer-Dokument `role: "admin"` setzen → Admin-Zugang
 4. Über `/admin` Benutzer und Inserate verwalten
 
 ## Lizenz

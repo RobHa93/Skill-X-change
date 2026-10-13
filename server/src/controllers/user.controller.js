@@ -3,30 +3,36 @@ const { CANTON_CODES } = require('../utils/cantons');
 
 // ─── Get own profile ─────────────────────────────────────────────────────────
 
-async function getMe(req, res, next) {
-  try {
-    const db = getDb();
-    const doc = await db.collection('users').doc(req.user.userId).get();
-    if (!doc.exists) return res.status(404).json({ error: 'Benutzer nicht gefunden.' });
-    const { passwordHash, ...user } = doc.data();
-    return res.json({ user });
-  } catch (err) {
-    next(err);
-  }
+function getMe(req, res) {
+  // authenticate hat den Benutzer bereits geladen und geprüft
+  return res.json({ user: req.currentUser });
 }
 
 // ─── Update own profile ──────────────────────────────────────────────────────
 
+// Bewusst keine Felder wie role, isBlocked, isBusinessVerified, email oder tokenVersion.
+const SELF_EDITABLE_FIELDS = ['firstName', 'lastName', 'businessName', 'phone', 'userType'];
+
 async function updateMe(req, res, next) {
   try {
     const db = getDb();
-    const allowedScalarFields = ['firstName', 'lastName', 'displayName', 'businessName', 'phone', 'userType'];
+    const current = req.currentUser;
 
     const updates = {};
-    for (const field of allowedScalarFields) {
+    for (const field of SELF_EDITABLE_FIELDS) {
       if (req.body[field] !== undefined) {
         updates[field] = req.body[field];
       }
+    }
+
+    // Legacy-Admins (userType 'admin') dürfen ihren Kontotyp nicht ändern, sonst verlören sie ihre Rechte
+    if (current.userType === 'admin') delete updates.userType;
+
+    if (updates.businessName === '') updates.businessName = null;
+    if (updates.phone === '') updates.phone = null;
+
+    if (updates.firstName !== undefined || updates.lastName !== undefined) {
+      updates.displayName = `${updates.firstName ?? current.firstName} ${updates.lastName ?? current.lastName}`;
     }
 
     // location als Objekt { city, canton } behandeln

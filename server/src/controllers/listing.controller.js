@@ -164,7 +164,7 @@ async function updateListing(req, res, next) {
     if (!doc.exists) return res.status(404).json({ error: 'Inserat nicht gefunden.' });
 
     const listing = doc.data();
-    if (listing.ownerId !== req.user.userId && req.user.userType !== 'admin') {
+    if (listing.ownerId !== req.user.userId && req.user.role !== 'admin') {
       return res.status(403).json({ error: 'Keine Berechtigung.' });
     }
     if (listing.status === 'deleted') return res.status(404).json({ error: 'Inserat nicht gefunden.' });
@@ -189,7 +189,7 @@ async function deleteListing(req, res, next) {
     if (!doc.exists) return res.status(404).json({ error: 'Inserat nicht gefunden.' });
 
     const listing = doc.data();
-    if (listing.ownerId !== req.user.userId && req.user.userType !== 'admin') {
+    if (listing.ownerId !== req.user.userId && req.user.role !== 'admin') {
       return res.status(403).json({ error: 'Keine Berechtigung.' });
     }
 

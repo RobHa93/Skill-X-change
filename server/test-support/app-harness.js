@@ -1,0 +1,65 @@
+// Startet die echte Express-App mit Fake-Firestore und Fake-Mailer.
+const path = require('path');
+const { createFakeFirestore } = require('./fake-firestore');
+
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-only-for-automated-tests';
+process.env.FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
+process.env.NODE_ENV = 'test';
+
+const SRC = path.join(__dirname, '..', 'src');
+const db = createFakeFirestore();
+const sentMails = [];
+
+require.cache[require.resolve(path.join(SRC, 'config', 'firebase.js'))] = {
+  exports: { getDb: () => db, initFirebase() {} },
+};
+require.cache[require.resolve(path.join(SRC, 'config', 'mailer.js'))] = {
+  exports: { sendMail: async mail => { sentMails.push(mail); return {}; } },
+};
+
+const app = require(path.join(SRC, 'app.js'));
+
+async function startServer() {
+  const server = app.listen(0);
+  await new Promise(resolve => server.once('listening', resolve));
+  const base = `http://127.0.0.1:${server.address().port}/api`;
+
+  async function request(method, url, { body, token } = {}) {
+    const res = await fetch(base + url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const json = await res.json().catch(() => null);
+    return { status: res.status, body: json };
+  }
+
+  return { server, request, close: () => new Promise(resolve => server.close(resolve)) };
+}
+
+const VALID_PASSWORD = 'Passwort123';
+
+async function registerUser(request, overrides = {}) {
+  const email = overrides.email || `user-${Math.random().toString(36).slice(2)}@example.ch`;
+  const res = await request('POST', '/auth/register', {
+    body: { email, password: VALID_PASSWORD, firstName: 'Test', lastName: 'User', ...overrides },
+  });
+  if (res.status !== 201) throw new Error(`Registrierung fehlgeschlagen: ${res.status} ${JSON.stringify(res.body)}`);
+  return { ...res.body, email };
+}
+
+// Legt einen Admin direkt in der DB an (wie es das Migrationsskript bzw. die Konsole tut).
+async function createAdmin(request, { legacy = false } = {}) {
+  const user = await registerUser(request);
+  db._seed('users', user.user.id, {
+    ...db._read('users', user.user.id),
+    ...(legacy ? { userType: 'admin' } : { role: 'admin' }),
+  });
+  const login = await request('POST', '/auth/login', { body: { email: user.email, password: VALID_PASSWORD } });
+  return { ...login.body, email: user.email };
+}
+
+module.exports = { db, sentMails, startServer, registerUser, createAdmin, VALID_PASSWORD };

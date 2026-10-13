@@ -1,16 +1,14 @@
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const { createLimiter } = require('../utils/rate-limit');
 const { sendContactRequest } = require('../controllers/contact.controller');
 const { contactValidators } = require('../validators');
 
 const router = express.Router();
 
-const contactLimiter = rateLimit({
+const contactLimiter = createLimiter({
   windowMs: 60 * 60 * 1000,
   max: 20,
-  message: { error: 'Zu viele Anfragen. Bitte warten Sie eine Stunde.' },
-  standardHeaders: true,
-  legacyHeaders: false,
+  message: 'Zu viele Anfragen. Bitte warten Sie eine Stunde.',
 });
 
 router.post('/:id/contact', contactLimiter, ...contactValidators.send, sendContactRequest);

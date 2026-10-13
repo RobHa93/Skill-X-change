@@ -1,3 +1,8 @@
+// Berechtigungsrolle ist getrennt vom Kontotyp. userType 'admin' = Altdaten vor der Rollen-Migration.
+export function isAdminUser(user) {
+  return user?.role === 'admin' || user?.userType === 'admin'
+}
+
 export function cn(...classes) {
   return classes.filter(Boolean).join(' ')
 }

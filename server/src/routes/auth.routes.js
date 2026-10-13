@@ -1,25 +1,21 @@
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const { createLimiter } = require('../utils/rate-limit');
 const { register, login, logout, me, forgotPassword, resetPassword } = require('../controllers/auth.controller');
 const { authenticate } = require('../middleware/auth.middleware');
 const { authValidators } = require('../validators');
 
 const router = express.Router();
 
-const authLimiter = rateLimit({
+const authLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
   max: 10,
-  message: { error: 'Zu viele Versuche. Bitte warten Sie 15 Minuten.' },
-  standardHeaders: true,
-  legacyHeaders: false,
+  message: 'Zu viele Versuche. Bitte warten Sie 15 Minuten.',
 });
 
-const resetLimiter = rateLimit({
+const resetLimiter = createLimiter({
   windowMs: 60 * 60 * 1000,
   max: 5,
-  message: { error: 'Zu viele Passwort-Reset-Anfragen. Bitte warten Sie eine Stunde.' },
-  standardHeaders: true,
-  legacyHeaders: false,
+  message: 'Zu viele Passwort-Reset-Anfragen. Bitte warten Sie eine Stunde.',
 });
 
 router.post('/register', authLimiter, ...authValidators.register, register);

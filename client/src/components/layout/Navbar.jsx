@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Menu, X, LogOut, User, LayoutDashboard, Shield } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import LogoGross from '../../assets/img/SkillXchange_Logo_gross.png'
+import { isAdminUser } from '../../utils/helpers'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
@@ -37,7 +38,7 @@ export default function Navbar() {
             {user ? (
               <>
                 <NavLink to="/dashboard" className={navLinkClass}>Dashboard</NavLink>
-                {user.userType === 'admin' && (
+                {isAdminUser(user) && (
                   <NavLink to="/admin" className={navLinkClass}>
                     <span className="flex items-center gap-1">
                       <Shield className="h-4 w-4" />Admin
@@ -86,7 +87,7 @@ export default function Navbar() {
                 <Link to="/dashboard" className="flex items-center gap-2 py-2.5 text-sm font-medium text-gray-700 hover:text-primary-600" onClick={() => setMenuOpen(false)}>
                   <LayoutDashboard className="h-4 w-4" />Dashboard
                 </Link>
-                {user.userType === 'admin' && (
+                {isAdminUser(user) && (
                   <Link to="/admin" className="flex items-center gap-2 py-2.5 text-sm font-medium text-gray-700 hover:text-primary-600" onClick={() => setMenuOpen(false)}>
                     <Shield className="h-4 w-4" />Admin
                   </Link>

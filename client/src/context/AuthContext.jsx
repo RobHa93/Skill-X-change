@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { authService } from '../services/auth.service'
+import { isAdminUser } from '../utils/helpers'
 
 const AuthContext = createContext(null)
 
@@ -40,7 +41,7 @@ export function AuthProvider({ children }) {
   }
 
   function isAdmin() {
-    return user?.userType === 'admin'
+    return isAdminUser(user)
   }
 
   return (

@@ -1,7 +1,7 @@
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
-const rateLimit = require('express-rate-limit');
+const { createLimiter } = require('./utils/rate-limit');
 
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
@@ -33,12 +33,10 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
 // ─── Global Rate Limit ───────────────────────────────────────────────────────
-const globalLimiter = rateLimit({
+const globalLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
   max: 200,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Too many requests, please try again later.' },
+  message: 'Zu viele Anfragen. Bitte versuchen Sie es später erneut.',
 });
 app.use(globalLimiter);
 

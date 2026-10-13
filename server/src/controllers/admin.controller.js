@@ -1,4 +1,5 @@
 const { getDb } = require('../config/firebase');
+const { isAdminUser } = require('../utils/roles');
 
 // ─── Users ───────────────────────────────────────────────────────────────────
 
@@ -23,10 +24,28 @@ async function getAllUsers(req, res, next) {
   }
 }
 
+// Lädt den Zielbenutzer und prüft, ob der Admin ihn ändern darf.
+// Admin-Konten (inkl. des eigenen) werden hier nicht geändert – Rollen werden nur direkt in der DB vergeben.
+async function loadEditableUser(req, res) {
+  const ref = getDb().collection('users').doc(req.params.id);
+  const doc = await ref.get();
+  if (!doc.exists) {
+    res.status(404).json({ error: 'Benutzer nicht gefunden.' });
+    return null;
+  }
+  const target = doc.data();
+  if (target.id === req.user.userId || isAdminUser(target)) {
+    res.status(400).json({ error: 'Admin-Konten können hier nicht geändert werden.' });
+    return null;
+  }
+  return ref;
+}
+
 async function updateUser(req, res, next) {
   try {
-    const db = getDb();
-    const { id } = req.params;
+    const ref = await loadEditableUser(req, res);
+    if (!ref) return;
+
     const allowedFields = ['isBlocked', 'userType', 'isBusinessVerified'];
     const updates = {};
     for (const f of allowedFields) {
@@ -34,7 +53,7 @@ async function updateUser(req, res, next) {
     }
     updates.updatedAt = new Date().toISOString();
 
-    await db.collection('users').doc(id).update(updates);
+    await ref.update(updates);
     return res.json({ message: 'Benutzer aktualisiert.' });
   } catch (err) {
     next(err);
@@ -43,9 +62,10 @@ async function updateUser(req, res, next) {
 
 async function blockUser(req, res, next) {
   try {
-    const db = getDb();
-    const { id } = req.params;
-    await db.collection('users').doc(id).update({
+    const ref = await loadEditableUser(req, res);
+    if (!ref) return;
+
+    await ref.update({
       isBlocked: true,
       updatedAt: new Date().toISOString(),
     });

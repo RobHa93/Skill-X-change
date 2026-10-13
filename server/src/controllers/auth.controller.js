@@ -13,8 +13,10 @@ const RESET_TOKEN_EXPIRES_MINUTES = 30;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function signToken(payload) {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+// Das Token enthält bewusst keine Rolle: Berechtigungen werden pro Request aus der DB gelesen.
+// tv (tokenVersion) erlaubt es, alle bestehenden Sitzungen eines Benutzers zu beenden.
+function signToken(user) {
+  return jwt.sign({ userId: user.id, tv: user.tokenVersion ?? 0 }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 }
 
 function safeUser(user) {
@@ -57,6 +59,8 @@ async function register(req, res, next) {
       lastName,
       displayName: `${firstName} ${lastName}`,
       userType: userType || 'private',
+      role: 'user',
+      tokenVersion: 0,
       businessName: businessName || null,
       isBusinessVerified: false,
       phone: phone || null,
@@ -68,7 +72,7 @@ async function register(req, res, next) {
 
     await usersRef.doc(id).set(newUser);
 
-    const token = signToken({ userId: id, email: newUser.email, userType: newUser.userType });
+    const token = signToken(newUser);
 
     return res.status(201).json({ token, user: safeUser(newUser) });
   } catch (err) {
@@ -100,7 +104,7 @@ async function login(req, res, next) {
       return res.status(401).json({ error: 'Ungültige Anmeldedaten.' });
     }
 
-    const token = signToken({ userId: user.id, email: user.email, userType: user.userType });
+    const token = signToken(user);
 
     return res.json({ token, user: safeUser(user) });
   } catch (err) {
@@ -110,15 +114,9 @@ async function login(req, res, next) {
 
 // ─── Me ──────────────────────────────────────────────────────────────────────
 
-async function me(req, res, next) {
-  try {
-    const db = getDb();
-    const userDoc = await db.collection('users').doc(req.user.userId).get();
-    if (!userDoc.exists) return res.status(404).json({ error: 'Benutzer nicht gefunden.' });
-    return res.json({ user: safeUser(userDoc.data()) });
-  } catch (err) {
-    next(err);
-  }
+function me(req, res) {
+  // authenticate hat den Benutzer bereits geladen und geprüft
+  return res.json({ user: req.currentUser });
 }
 
 // ─── Logout ──────────────────────────────────────────────────────────────────
@@ -224,14 +222,24 @@ async function resetPassword(req, res, next) {
       return res.status(400).json({ error: 'Der Reset-Link ist abgelaufen. Bitte fordern Sie einen neuen an.' });
     }
 
+    const userRef = db.collection('users').doc(tokenData.userId);
+    const userDoc = await userRef.get();
+
+    // Token zuerst entwerten, damit ein Link nicht zweimal verwendet werden kann
+    await tokenDoc.ref.update({ used: true });
+
+    if (!userDoc.exists) {
+      return res.status(400).json({ error: 'Ungültiger oder abgelaufener Reset-Link.' });
+    }
+
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
-    await db.collection('users').doc(tokenData.userId).update({
+    // tokenVersion erhöhen: alle bisherigen Sitzungen werden ungültig
+    await userRef.update({
       passwordHash,
+      tokenVersion: (userDoc.data().tokenVersion ?? 0) + 1,
       updatedAt: new Date().toISOString(),
     });
-
-    await tokenDoc.ref.update({ used: true });
 
     return res.json({ message: 'Passwort erfolgreich zurückgesetzt. Sie können sich jetzt einloggen.' });
   } catch (err) {

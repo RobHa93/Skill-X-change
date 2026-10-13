@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { getErrorMessage } from '../utils/helpers'
+import { getErrorMessage, isAdminUser } from '../utils/helpers'
 import Alert from '../components/shared/Alert'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
@@ -26,7 +26,7 @@ export default function LoginPage() {
     setLoading(true)
     try {
       const user = await login(form.email, form.password)
-      navigate(user.userType === 'admin' ? '/admin' : '/dashboard')
+      navigate(isAdminUser(user) ? '/admin' : '/dashboard')
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {

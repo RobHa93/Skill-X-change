@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle, XCircle, Shield, ShieldOff, Building } from 'lucide-react'
 import { adminService } from '../../services/admin.service'
-import { formatDate } from '../../utils/helpers'
+import { formatDate, isAdminUser } from '../../utils/helpers'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
@@ -83,11 +83,11 @@ export default function AdminUsersPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`badge ${
-                      user.userType === 'admin' ? 'bg-red-50 text-red-700 border border-red-200' :
+                      isAdminUser(user) ? 'bg-red-50 text-red-700 border border-red-200' :
                       user.userType === 'business' ? 'badge-business border' :
                       'bg-gray-100 text-gray-600 border border-gray-200'
                     }`}>
-                      {user.userType === 'admin' ? 'Admin' : user.userType === 'business' ? 'Gewerbe' : 'Privat'}
+                      {isAdminUser(user) ? 'Admin' : user.userType === 'business' ? 'Gewerbe' : 'Privat'}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-gray-500">{formatDate(user.createdAt)}</td>
@@ -103,7 +103,7 @@ export default function AdminUsersPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1.5">
-                      {user.userType !== 'admin' && (
+                      {!isAdminUser(user) && (
                         <>
                           <Button
                             variant={user.isBlocked ? 'success' : 'danger'}
