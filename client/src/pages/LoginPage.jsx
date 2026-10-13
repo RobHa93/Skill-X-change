@@ -8,14 +8,21 @@ import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import BrandIcon from '../components/shared/BrandIcon'
 
+// Nur interne Pfade übernehmen (kein Open Redirect): muss mit genau einem "/" beginnen,
+// darf keine Backslashes (Browser werten "/\evil.ch" wie "//evil.ch") und keine Steuerzeichen enthalten.
+function safeInternalPath(path) {
+  if (typeof path !== 'string' || path.length > 500) return null
+  if (!path.startsWith('/') || path.startsWith('//')) return null
+  if (path.includes('\\')) return null
+  if (/[\u0000-\u001f\u007f]/.test(path)) return null
+  return path
+}
+
 export default function LoginPage() {
   const { login, sessionNotice } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  // Nur interne Pfade übernehmen (kein Open Redirect)
-  const from = typeof location.state?.from === 'string' && location.state.from.startsWith('/') && !location.state.from.startsWith('//')
-    ? location.state.from
-    : null
+  const from = safeInternalPath(location.state?.from)
   const [form, setForm] = useState({ email: '', password: '' })
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)

@@ -1,6 +1,5 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const { v4: uuidv4 } = require('uuid');
 const crypto = require('crypto');
 const { getDb } = require('../config/firebase');
 const { sendMail } = require('../config/mailer');
@@ -49,7 +48,7 @@ async function register(req, res, next) {
     }
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-    const id = uuidv4();
+    const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
     const newUser = {
@@ -156,7 +155,7 @@ async function forgotPassword(req, res, next) {
     const rawToken = crypto.randomBytes(32).toString('hex');
     const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
     const expiresAt = new Date(Date.now() + RESET_TOKEN_EXPIRES_MINUTES * 60 * 1000).toISOString();
-    const tokenId = uuidv4();
+    const tokenId = crypto.randomUUID();
 
     await db.collection('passwordResetTokens').doc(tokenId).set({
       id: tokenId,

@@ -1,4 +1,4 @@
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID } = require('crypto');
 const { getDb } = require('../config/firebase');
 const { sendMail } = require('../config/mailer');
 const { contactRequestMail } = require('../utils/email-templates');
@@ -44,7 +44,7 @@ async function sendContactRequest(req, res, next) {
       return res.status(429).json({ error: 'Für dieses Inserat sind gerade sehr viele Anfragen eingegangen. Bitte versuchen Sie es später erneut.' });
     }
 
-    const requestId = uuidv4();
+    const requestId = randomUUID();
     const requestRef = db.collection('contactRequests').doc(requestId);
     await requestRef.set({
       id: requestId,

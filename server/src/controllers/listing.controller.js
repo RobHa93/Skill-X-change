@@ -1,4 +1,4 @@
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID } = require('crypto');
 const { getDb } = require('../config/firebase');
 const { checkListingConsistency } = require('../utils/listing-options');
 
@@ -148,7 +148,7 @@ async function getListing(req, res, next) {
 async function createListing(req, res, next) {
   try {
     const db = getDb();
-    const id = uuidv4();
+    const id = randomUUID();
     const now = new Date().toISOString();
 
     const fields = pickOwnerFields(req.body);

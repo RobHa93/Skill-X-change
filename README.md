@@ -13,7 +13,7 @@ Regionale Plattform für Dienstleistungen und Werkzeug-/Event-Equipment-Vermietu
 
 ## Voraussetzungen
 
-- Node.js ≥ 18
+- Node.js ≥ 22 (Vorgabe von firebase-admin 14; der Server nutzt ausserdem `node --watch` statt nodemon)
 - Ein Firebase-Projekt mit aktiviertem Firestore
 - Ein SMTP-E-Mail-Konto (z. B. Gmail, Mailgun, etc.)
 
