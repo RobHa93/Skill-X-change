@@ -1,126 +1,97 @@
 import { Link } from 'react-router-dom'
-import { MapPin, TrendingUp, Wrench, BriefcaseBusiness, Truck, MonitorSmartphone, HandshakeIcon, ImageOff } from 'lucide-react'
-import { formatPrice, getFulfillmentLabel, getCategoryLabel } from '../../utils/helpers'
+import { MapPin, TrendingUp, BriefcaseBusiness, BadgeCheck } from 'lucide-react'
+import { formatPrice, getFulfillmentLabel, getCategoryLabel, getListingTypeLabel } from '../../utils/helpers'
 import { getCantonName } from '../../utils/cantons'
+import { getCategoryIcon } from './categoryIcons'
 
-const FULFILLMENT_ICONS = {
-  pickup: <Truck className="h-3 w-3" />,
-  delivery: <Truck className="h-3 w-3" />,
-  onsite: <MapPin className="h-3 w-3" />,
-  remote: <MonitorSmartphone className="h-3 w-3" />,
-  by_agreement: <HandshakeIcon className="h-3 w-3" />,
-}
-
-function truncate(str, max = 100) {
-  if (!str) return ''
-  return str.length <= max ? str : str.slice(0, max) + '…'
-}
-
+// Inseratkarte: auf Mobile kompakt (Bild links), ab sm als Kachel mit Titelbild oben
 export default function ListingCard({ listing }) {
   const isPromoted = listing.isPromoted && listing.promotedUntil
     ? new Date(listing.promotedUntil) > new Date()
     : listing.isPromoted
 
-  // Kanton aus availableInCantons (erstes Element) oder aus legacy location
-  const primaryCanton = listing.availableInCantons?.[0]
-  const locationLabel = primaryCanton
-    ? getCantonName(primaryCanton)
-    : listing.location || null
-
-  const extraCantons = listing.availableInCantons?.length > 1
-    ? `+${listing.availableInCantons.length - 1}`
+  const cantons = Array.isArray(listing.availableInCantons) ? listing.availableInCantons : []
+  const locationLabel = cantons.length
+    ? `${getCantonName(cantons[0])}${cantons.length > 1 ? ` +${cantons.length - 1}` : ''}`
     : null
 
-  const fulfillment = listing.fulfillmentType
   const coverUrl = Array.isArray(listing.images) ? listing.images[0]?.url : null
+  const CategoryIcon = getCategoryIcon(listing.type, listing.category)
+  const isBusiness = listing.providerType === 'business'
 
   return (
     <Link
       to={`/listings/${listing.id}`}
-      className={`card flex flex-col hover:border-primary-300 transition-colors group ${isPromoted ? 'ring-1 ring-accent-300' : ''}`}
+      className={`group flex sm:flex-col overflow-hidden rounded-xl bg-white ring-1 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${isPromoted ? 'ring-accent-300' : 'ring-primary-100 hover:ring-primary-300'}`}
     >
-      {/* Titelbild */}
-      <div className="relative aspect-[4/3] bg-primary-50 overflow-hidden">
+      {/* Bild bzw. Platzhalter */}
+      <div className="relative w-28 min-h-[7.5rem] shrink-0 sm:w-auto sm:min-h-0 sm:aspect-[4/3] bg-primary-50 overflow-hidden">
         {coverUrl ? (
           <img
             src={coverUrl}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="h-full w-full flex items-center justify-center text-primary-200">
-            <ImageOff className="h-8 w-8" aria-hidden="true" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <CategoryIcon className="h-8 w-8 sm:h-10 sm:w-10 text-primary-300" aria-hidden="true" />
           </div>
         )}
         {isPromoted && (
-          <span className="badge-promoted absolute left-3 top-3 inline-flex items-center gap-1 shadow-sm">
-            <TrendingUp className="h-3 w-3" />
+          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-white/95 px-1.5 py-0.5 text-[11px] font-semibold text-accent-700 shadow-sm">
+            <TrendingUp className="h-3 w-3" aria-hidden="true" />
             Empfohlen
           </span>
         )}
       </div>
 
-      <div className="p-5 flex-1 flex flex-col">
-        {/* Type & Category */}
-        <div className="flex items-center gap-2 mb-2">
-          <span className={listing.type === 'service' ? 'badge-service' : 'badge-rental'}>
-            {listing.type === 'service' ? 'Dienstleistung' : 'Vermietung'}
-          </span>
-          <span className="text-xs text-gray-500">{getCategoryLabel(listing.category, listing.type)}</span>
-        </div>
+      <div className="flex-1 min-w-0 p-3.5 sm:p-4 flex flex-col">
+        <p className="text-xs text-gray-500 truncate">
+          {getListingTypeLabel(listing.type)} · {getCategoryLabel(listing.category, listing.type)}
+        </p>
 
-        {/* Title */}
-        <h3 className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors leading-tight mb-2">
+        <h3 className="mt-1 font-semibold text-ink leading-snug line-clamp-2 group-hover:text-primary-700 transition-colors">
           {listing.title}
         </h3>
 
-        {/* Description */}
-        <p className="text-sm text-gray-500 leading-relaxed flex-1">
-          {truncate(listing.description, 100)}
+        <p className="mt-1 font-semibold text-primary-700 text-sm">
+          {formatPrice(listing.price, listing.priceType)}
         </p>
 
-        {/* Meta */}
-        <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 text-sm text-gray-500 min-w-0">
-            <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-            {locationLabel ? (
-              <span className="truncate">
-                {locationLabel}
-                {extraCantons && <span className="ml-1 text-xs text-gray-500">{extraCantons}</span>}
-              </span>
-            ) : (
-              <span className="text-gray-300 italic text-xs">Kanton nicht angegeben</span>
-            )}
-          </div>
-          <span className="font-semibold text-primary-700 text-sm whitespace-nowrap flex-shrink-0">
-            {formatPrice(listing.price, listing.priceType)}
-          </span>
-        </div>
-
-        {/* Fulfillment + Provider */}
-        <div className="flex items-center justify-between mt-2">
-          <div className="flex items-center gap-1.5 text-xs text-gray-500">
-            {listing.providerType === 'business' ? (
-              <>
-                <BriefcaseBusiness className="h-3.5 w-3.5" />
-                <span>Gewerblich</span>
-              </>
-            ) : (
-              <>
-                <Wrench className="h-3.5 w-3.5" />
-                <span>Privat</span>
-              </>
-            )}
-          </div>
-          {fulfillment && (
-            <div className="flex items-center gap-1 text-xs text-gray-500">
-              {FULFILLMENT_ICONS[fulfillment]}
-              <span>{getFulfillmentLabel(fulfillment)}</span>
-            </div>
+        <div className="mt-auto pt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
+          {locationLabel && (
+            <span className="inline-flex items-center gap-1 min-w-0">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-500" aria-hidden="true" />
+              <span className="truncate">{locationLabel}</span>
+            </span>
+          )}
+          {listing.fulfillmentType && (
+            <span className="hidden sm:inline">{getFulfillmentLabel(listing.fulfillmentType)}</span>
+          )}
+          {isBusiness && (
+            <span className="inline-flex items-center gap-1 text-sky-800">
+              {listing.owner?.isBusinessVerified ? <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> : <BriefcaseBusiness className="h-3.5 w-3.5" aria-hidden="true" />}
+              Gewerbe
+            </span>
           )}
         </div>
       </div>
     </Link>
+  )
+}
+
+// Platzhalter während des Ladens – gleiche Form wie die Karte
+export function ListingCardSkeleton() {
+  return (
+    <div className="flex sm:flex-col overflow-hidden rounded-xl bg-white ring-1 ring-primary-100" aria-hidden="true">
+      <div className="w-28 shrink-0 sm:w-auto sm:aspect-[4/3] bg-primary-50 animate-pulse" />
+      <div className="flex-1 p-3.5 sm:p-4 space-y-2.5">
+        <div className="h-3 w-1/2 rounded bg-primary-50 animate-pulse" />
+        <div className="h-4 w-4/5 rounded bg-primary-100/70 animate-pulse" />
+        <div className="h-3.5 w-1/3 rounded bg-primary-50 animate-pulse" />
+        <div className="h-3 w-2/3 rounded bg-primary-50 animate-pulse" />
+      </div>
+    </div>
   )
 }
