@@ -70,8 +70,10 @@ async function getListings(req, res, next) {
       listings = listings.filter(l => l.fulfillmentType === fulfillmentType);
     }
 
-    if (minPrice !== undefined) listings = listings.filter(l => Number(l.price) >= Number(minPrice));
-    if (maxPrice !== undefined) listings = listings.filter(l => Number(l.price) <= Number(maxPrice));
+    // Preisfilter: Inserate "Nach Absprache" (ohne Preis) passen zu keinem Preisbereich
+    const hasPrice = l => l.price !== null && l.price !== undefined && l.price !== '' && !Number.isNaN(Number(l.price));
+    if (minPrice !== undefined) listings = listings.filter(l => hasPrice(l) && Number(l.price) >= minPrice);
+    if (maxPrice !== undefined) listings = listings.filter(l => hasPrice(l) && Number(l.price) <= maxPrice);
 
     if (search) {
       const q = search.toLowerCase();
@@ -80,17 +82,21 @@ async function getListings(req, res, next) {
       );
     }
 
-    // Sort
-    if (sort === 'priceAsc') listings.sort((a, b) => Number(a.price) - Number(b.price));
-    else if (sort === 'priceDesc') listings.sort((a, b) => Number(b.price) - Number(a.price));
+    // Sort – Inserate ohne Preis stehen bei Preissortierung immer am Ende
+    const byPrice = direction => (a, b) => {
+      if (!hasPrice(a) || !hasPrice(b)) return Number(hasPrice(b)) - Number(hasPrice(a));
+      return direction * (Number(a.price) - Number(b.price));
+    };
+    if (sort === 'priceAsc') listings.sort(byPrice(1));
+    else if (sort === 'priceDesc') listings.sort(byPrice(-1));
     else listings.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
     // Aktuell beworbene Inserate zuerst (isPromoted ist bereits um abgelaufene Boosts bereinigt)
     listings.sort((a, b) => Number(b.isPromoted) - Number(a.isPromoted));
 
-    // Pagination
-    const pageNum = Math.max(1, parseInt(page, 10));
-    const pageSize = Math.min(50, Math.max(1, parseInt(limit, 10)));
+    // Pagination (page/limit sind durch den Validator bereits geprüfte Zahlen)
+    const pageNum = page;
+    const pageSize = limit;
     const total = listings.length;
     const paginated = listings.slice((pageNum - 1) * pageSize, pageNum * pageSize);
 

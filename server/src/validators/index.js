@@ -126,12 +126,40 @@ function listingFields({ partial }) {
   ];
 }
 
+// Query-Parameter: genau ein String (doppelte Parameter wie ?a=1&a=2 kommen als Array an) – leere Werte = nicht gesetzt.
+function singleQuery(name) {
+  return query(name)
+    .optional({ values: 'falsy' })
+    .custom(value => typeof value === 'string').withMessage(`Parameter "${name}" ist ungültig.`).bail();
+}
+
+const SEARCH_SORTS = ['priceAsc', 'priceDesc'];
+
+function paginationQuery({ maxLimit }) {
+  return [
+    singleQuery('page').isInt({ min: 1, max: 10000 }).withMessage('Ungültige Seitenzahl.').toInt(),
+    singleQuery('limit').isInt({ min: 1, max: maxLimit }).withMessage(`limit muss zwischen 1 und ${maxLimit} liegen.`).toInt(),
+  ];
+}
+
 const listingValidators = {
   create: [...listingFields({ partial: false }), validate],
   update: [
     param('id').isString().trim().notEmpty().isLength({ max: 128 }),
     ...listingFields({ partial: true }),
     body('status').optional().isIn(OWNER_STATUSES).withMessage('Ungültiger Status.'),
+    validate,
+  ],
+  search: [
+    singleQuery('search').trim().isLength({ max: 100 }).withMessage('Suchbegriff darf höchstens 100 Zeichen lang sein.'),
+    singleQuery('type').isIn(LISTING_TYPES).withMessage('Ungültiger Typ.'),
+    singleQuery('category').isIn(ALL_CATEGORIES).withMessage('Ungültige Kategorie.'),
+    singleQuery('canton').isIn(ACTIVE_CANTON_CODES).withMessage('Ungültiger Kanton.'),
+    singleQuery('fulfillmentType').isIn(ALL_FULFILLMENT).withMessage('Ungültige Abwicklungsart.'),
+    singleQuery('sort').isIn(SEARCH_SORTS).withMessage('Ungültige Sortierung.'),
+    singleQuery('minPrice').isFloat({ min: 0, max: MAX_PRICE }).withMessage('Ungültiger Mindestpreis.').toFloat(),
+    singleQuery('maxPrice').isFloat({ min: 0, max: MAX_PRICE }).withMessage('Ungültiger Höchstpreis.').toFloat(),
+    ...paginationQuery({ maxLimit: 50 }),
     validate,
   ],
   ownerRead: [
@@ -151,6 +179,11 @@ const promotionFields = [
 ];
 
 const adminListingValidators = {
+  list: [
+    ...paginationQuery({ maxLimit: 100 }),
+    singleQuery('status').isIn(ADMIN_STATUSES).withMessage('Ungültiger Status.'),
+    validate,
+  ],
   update: [
     param('id').isString().trim().notEmpty().isLength({ max: 128 }),
     body('status').optional().isIn(ADMIN_STATUSES).withMessage('Ungültiger Status.'),
@@ -188,6 +221,7 @@ const userValidators = {
 };
 
 const adminValidators = {
+  listUsers: [...paginationQuery({ maxLimit: 100 }), validate],
   userId: [
     param('id').isString().trim().notEmpty().isLength({ max: 128 }),
     validate,

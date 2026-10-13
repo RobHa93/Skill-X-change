@@ -2,6 +2,7 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const { createLimiter } = require('./utils/rate-limit');
+const { parseTrustProxy } = require('./config/env');
 
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
@@ -12,11 +13,16 @@ const { errorHandler } = require('./middleware/error.middleware');
 
 const app = express();
 
+// ─── Proxy ───────────────────────────────────────────────────────────────────
+// Hinter einem Reverse Proxy (TRUST_PROXY=1) wird die echte Client-IP für Rate-Limits verwendet.
+app.set('trust proxy', parseTrustProxy(process.env.TRUST_PROXY));
+app.disable('x-powered-by');
+
 // ─── Security Headers ────────────────────────────────────────────────────────
 app.use(helmet());
 
 // ─── CORS ────────────────────────────────────────────────────────────────────
-const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',');
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',').map(o => o.trim());
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin)) {
@@ -29,8 +35,9 @@ app.use(cors({
 }));
 
 // ─── Body Parser ─────────────────────────────────────────────────────────────
-app.use(express.json({ limit: '2mb' }));
-app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+// Die API nimmt nur JSON an. 100 KB reichen für alle Formulare (Beschreibung max. 2000 Zeichen);
+// Bild-Uploads laufen später über einen eigenen Endpunkt.
+app.use(express.json({ limit: '100kb' }));
 
 // ─── Global Rate Limit ───────────────────────────────────────────────────────
 const globalLimiter = createLimiter({
@@ -51,7 +58,7 @@ app.use('/api/admin', adminRoutes);
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
 // ─── 404 Handler ─────────────────────────────────────────────────────────────
-app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));
+app.use((_req, res) => res.status(404).json({ error: 'Route nicht gefunden.' }));
 
 // ─── Error Handler ───────────────────────────────────────────────────────────
 app.use(errorHandler);

@@ -37,7 +37,7 @@ async function startServer() {
     return { status: res.status, body: json };
   }
 
-  return { server, request, close: () => new Promise(resolve => server.close(resolve)) };
+  return { server, base, request, close: () => new Promise(resolve => server.close(resolve)) };
 }
 
 const VALID_PASSWORD = 'Passwort123';

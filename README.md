@@ -65,6 +65,17 @@ Pflichtfelder in `server/.env`:
 | `FRONTEND_URL`          | Frontend-URL (z. B. http://localhost:5173) |
 | `ADMIN_EMAIL`           | Empfänger für Admin-Benachrichtigungen     |
 
+Optional:
+
+| Variable         | Beschreibung                                                                 |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `TRUST_PROXY`    | Hinter einem Reverse Proxy auf `1` setzen (echte Client-IP für Rate-Limits)  |
+| `JWT_EXPIRES_IN` | Gültigkeit des Login-Tokens (Standard `7d`)                                   |
+
+Der Server prüft die Konfiguration beim Start (`server/src/config/env.js`) und startet nicht,
+wenn Pflichtvariablen fehlen oder ungültig sind (z. B. `FRONTEND_URL` mit Schrägstrich am Ende).
+In Produktion muss `JWT_SECRET` mindestens 32 Zeichen lang sein.
+
 ## Entwicklung starten
 
 ```bash

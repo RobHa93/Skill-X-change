@@ -5,8 +5,8 @@ const { listingValidators } = require('../validators');
 
 const router = express.Router();
 
-router.get('/', getListings);
-router.get('/:id', getListing);
+router.get('/', ...listingValidators.search, getListings);
+router.get('/:id', ...listingValidators.ownerRead, getListing);
 router.post('/', authenticate, ...listingValidators.create, createListing);
 router.patch('/:id', authenticate, ...listingValidators.update, updateListing);
 router.delete('/:id', authenticate, deleteListing);

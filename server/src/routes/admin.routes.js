@@ -7,11 +7,11 @@ const router = express.Router();
 
 router.use(authenticate, requireAdmin);
 
-router.get('/users', getAllUsers);
+router.get('/users', ...adminValidators.listUsers, getAllUsers);
 router.patch('/users/:id', ...adminValidators.updateUser, updateUser);
 router.patch('/users/:id/block', ...adminValidators.userId, blockUser);
 
-router.get('/listings', getAllListings);
+router.get('/listings', ...adminListingValidators.list, getAllListings);
 router.patch('/listings/:id', ...adminListingValidators.update, updateListing);
 router.patch('/listings/:id/promote', ...adminListingValidators.promote, promoteListing);
 

@@ -13,8 +13,8 @@ async function getAllUsers(req, res, next) {
       .map(d => { const { passwordHash, ...user } = d.data(); return user; })
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-    const pageNum = parseInt(page, 10);
-    const pageSize = parseInt(limit, 10);
+    const pageNum = page;
+    const pageSize = limit;
     const total = users.length;
     const paginated = users.slice((pageNum - 1) * pageSize, pageNum * pageSize);
 
@@ -85,8 +85,8 @@ async function getAllListings(req, res, next) {
     let listings = snapshot.docs.map(d => d.data());
     if (status) listings = listings.filter(l => l.status === status);
     listings.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    const pageNum = parseInt(page, 10);
-    const pageSize = parseInt(limit, 10);
+    const pageNum = page;
+    const pageSize = limit;
     const total = listings.length;
     const paginated = listings.slice((pageNum - 1) * pageSize, pageNum * pageSize);
 
