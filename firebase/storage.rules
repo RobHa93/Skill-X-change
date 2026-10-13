@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Bilder werden nur über den Server hochgeladen und gelöscht (Admin SDK, umgeht diese Regeln).
+// Öffentlich abrufbar sind sie ausschliesslich über die Download-Token-URLs, die der Server erzeugt –
+// diese funktionieren unabhängig von den Regeln. Direkte Lese-/Schreibzugriffe sind gesperrt.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
