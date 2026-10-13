@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { TrendingUp, EyeOff, Trash2, ExternalLink } from 'lucide-react'
+import { TrendingUp, Eye, EyeOff, Trash2, ExternalLink } from 'lucide-react'
 import { adminService } from '../../services/admin.service'
-import { formatDate, formatPrice } from '../../utils/helpers'
+import { formatDate, formatPrice, getListingStatus } from '../../utils/helpers'
 import { getCantonNames } from '../../utils/cantons'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
@@ -28,7 +28,9 @@ export default function AdminListingsPage() {
   }
 
   async function toggleStatus(listing) {
-    const newStatus = listing.status === 'active' ? 'inactive' : 'active'
+    // Moderation: sperren (Besitzer kann nicht selbst reaktivieren) oder gesperrte wieder freigeben.
+    // Vom Besitzer pausierte Inserate bleiben beim Freigeben nicht ungefragt aktiv – freigegeben wird nur 'suspended'.
+    const newStatus = listing.status === 'suspended' ? 'active' : 'suspended'
     setActionLoading(listing.id + '-status')
     try {
       await adminService.updateListing(listing.id, { status: newStatus })
@@ -114,12 +116,8 @@ export default function AdminListingsPage() {
                   </td>
                   <td className="px-4 py-3 text-gray-600">{formatPrice(listing.price, listing.priceType)}</td>
                   <td className="px-4 py-3">
-                    <span className={`badge border ${
-                      listing.status === 'active' ? 'bg-green-50 text-green-700 border-green-200' :
-                      listing.status === 'deleted' ? 'bg-red-50 text-red-700 border-red-200' :
-                      'bg-gray-100 text-gray-600 border-gray-200'
-                    }`}>
-                      {listing.status === 'active' ? 'Aktiv' : listing.status === 'deleted' ? 'Gelöscht' : 'Inaktiv'}
+                    <span className={`badge ${getListingStatus(listing.status).className}`}>
+                      {getListingStatus(listing.status).label}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-gray-500">{formatDate(listing.createdAt)}</td>
@@ -145,9 +143,9 @@ export default function AdminListingsPage() {
                             size="sm"
                             onClick={() => toggleStatus(listing)}
                             loading={actionLoading === listing.id + '-status'}
-                            title={listing.status === 'active' ? 'Deaktivieren' : 'Aktivieren'}
+                            title={listing.status === 'suspended' ? 'Freigeben' : 'Sperren (Moderation)'}
                           >
-                            <EyeOff className="h-3.5 w-3.5" />
+                            {listing.status === 'suspended' ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                           </Button>
                           <Button
                             variant="ghost"

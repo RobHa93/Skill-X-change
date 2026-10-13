@@ -4,6 +4,7 @@ import { ListPlus, List, CheckCircle, Clock, TrendingUp, ArrowRight } from 'luci
 import { useAuth } from '../../context/AuthContext'
 import { listingService } from '../../services/listing.service'
 import { formatUserLocation, getCantonNames } from '../../utils/cantons'
+import { getListingStatus } from '../../utils/helpers'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 
 export default function DashboardPage() {
@@ -109,8 +110,8 @@ export default function DashboardPage() {
                   <p className="font-medium text-gray-900 truncate">{listing.title}</p>
                   <p className="text-sm text-gray-500">{getCantonNames(listing.availableInCantons) || listing.location}</p>
                 </div>
-                <span className={`badge ${listing.status === 'active' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-gray-100 text-gray-600'} border`}>
-                  {listing.status === 'active' ? 'Aktiv' : 'Inaktiv'}
+                <span className={`badge ${getListingStatus(listing.status).className}`}>
+                  {getListingStatus(listing.status).label}
                 </span>
                 {listing.isPromoted && <span className="badge-promoted">Boost</span>}
                 <Link to={`/dashboard/listings/${listing.id}/edit`} className="text-sm text-primary-600 hover:text-primary-700 font-medium">

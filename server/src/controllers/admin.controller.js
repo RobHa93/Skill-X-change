@@ -96,10 +96,22 @@ async function getAllListings(req, res, next) {
   }
 }
 
+async function loadListingRef(req, res) {
+  const ref = getDb().collection('listings').doc(req.params.id);
+  const doc = await ref.get();
+  if (!doc.exists) {
+    res.status(404).json({ error: 'Inserat nicht gefunden.' });
+    return null;
+  }
+  return ref;
+}
+
+// Admin darf nur Moderations- und Promotion-Felder ändern, nie Inhalt oder Besitzer.
 async function updateListing(req, res, next) {
   try {
-    const db = getDb();
-    const { id } = req.params;
+    const ref = await loadListingRef(req, res);
+    if (!ref) return;
+
     const allowedFields = ['status', 'isPromoted', 'promotedUntil', 'promotionType', 'promotionPrice'];
     const updates = {};
     for (const f of allowedFields) {
@@ -107,7 +119,7 @@ async function updateListing(req, res, next) {
     }
     updates.updatedAt = new Date().toISOString();
 
-    await db.collection('listings').doc(id).update(updates);
+    await ref.update(updates);
     return res.json({ message: 'Inserat aktualisiert.' });
   } catch (err) {
     next(err);
@@ -116,11 +128,12 @@ async function updateListing(req, res, next) {
 
 async function promoteListing(req, res, next) {
   try {
-    const db = getDb();
-    const { id } = req.params;
+    const ref = await loadListingRef(req, res);
+    if (!ref) return;
+
     const { promotedUntil, promotionType = 'manual', promotionPrice = 0 } = req.body;
 
-    await db.collection('listings').doc(id).update({
+    await ref.update({
       isPromoted: true,
       promotedUntil: promotedUntil || null,
       promotionType,

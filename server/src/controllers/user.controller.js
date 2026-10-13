@@ -80,4 +80,20 @@ async function getMyListings(req, res, next) {
   }
 }
 
-module.exports = { getMe, updateMe, getMyListings };
+// Einzelnes eigenes Inserat inkl. nicht-öffentlicher (inaktiv/gesperrt) – z. B. für das Bearbeitungsformular.
+// Für Fremde 404 statt 403, damit die Existenz nicht verraten wird. Admins sehen alle.
+async function getMyListing(req, res, next) {
+  try {
+    const doc = await getDb().collection('listings').doc(req.params.id).get();
+    const listing = doc.exists ? doc.data() : null;
+    const allowed = listing
+      && listing.status !== 'deleted'
+      && (listing.ownerId === req.user.userId || req.user.role === 'admin');
+    if (!allowed) return res.status(404).json({ error: 'Inserat nicht gefunden.' });
+    return res.json({ listing });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { getMe, updateMe, getMyListings, getMyListing };

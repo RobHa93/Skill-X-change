@@ -3,6 +3,18 @@ export function isAdminUser(user) {
   return user?.role === 'admin' || user?.userType === 'admin'
 }
 
+// Inseratsstatus: active/inactive setzt der Besitzer, suspended nur die Moderation
+const LISTING_STATUS = {
+  active: { label: 'Aktiv', className: 'bg-green-50 text-green-700 border border-green-200' },
+  inactive: { label: 'Inaktiv', className: 'bg-gray-100 text-gray-600 border border-gray-200' },
+  suspended: { label: 'Gesperrt (Moderation)', className: 'bg-amber-50 text-amber-800 border border-amber-200' },
+  deleted: { label: 'Gelöscht', className: 'bg-red-50 text-red-700 border border-red-200' },
+}
+
+export function getListingStatus(status) {
+  return LISTING_STATUS[status] || LISTING_STATUS.inactive
+}
+
 export function cn(...classes) {
   return classes.filter(Boolean).join(' ')
 }

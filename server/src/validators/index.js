@@ -1,10 +1,13 @@
 const { body, param, query, validationResult } = require('express-validator');
-const { CANTON_CODES } = require('../utils/cantons');
+const { CANTON_CODES, ACTIVE_CANTON_CODES } = require('../utils/cantons');
+const {
+  LISTING_TYPES, CATEGORIES, PRICE_TYPES, FULFILLMENT_TYPES, OWNER_STATUSES, ADMIN_STATUSES, MAX_PRICE,
+} = require('../utils/listing-options');
 const { USER_TYPES } = require('../utils/roles');
 
-const VALID_FULFILLMENT_RENTAL = ['pickup', 'delivery', 'by_agreement'];
-const VALID_FULFILLMENT_SERVICE = ['onsite', 'remote', 'by_agreement'];
-const ALL_FULFILLMENT = [...new Set([...VALID_FULFILLMENT_RENTAL, ...VALID_FULFILLMENT_SERVICE])];
+const ALL_CATEGORIES = [...new Set(Object.values(CATEGORIES).flat())];
+const ALL_PRICE_TYPES = [...new Set(Object.values(PRICE_TYPES).flat())];
+const ALL_FULFILLMENT = [...new Set(Object.values(FULFILLMENT_TYPES).flat())];
 
 // Telefonnummern: Ziffern, Leerzeichen, +, (), - und / – mind. 6 Ziffern (Mobil und Festnetz)
 const PHONE_PATTERN = /^\+?[0-9 ()\-/]{6,30}$/;
@@ -88,59 +91,75 @@ const authValidators = {
   ],
 };
 
-const listingValidators = {
-  create: [
-    body('title').trim().notEmpty().withMessage('Titel ist erforderlich.').isLength({ max: 100 }),
-    body('description').trim().notEmpty().withMessage('Beschreibung ist erforderlich.').isLength({ max: 2000 }),
-    body('type').isIn(['service', 'rental']).withMessage('Ungültiger Typ.'),
-    body('category').trim().notEmpty().withMessage('Kategorie ist erforderlich.'),
-    body('price').optional().isNumeric().withMessage('Preis muss eine Zahl sein.'),
-    body('priceType').optional().isIn(['hourly', 'daily', 'weekly', 'fixed', 'negotiable']),
-    body('contactEmail').isEmail().normalizeEmail().withMessage('Gültige Kontakt-E-Mail erforderlich.'),
-    body('contactPhone').optional().trim().isLength({ max: 30 }),
-    body('images').optional().isArray({ max: 5 }).withMessage('Maximal 5 Bilder erlaubt.'),
-    // Neue Standort- und Verfügbarkeitsfelder
-    body('availableInCantons')
-      .isArray({ min: 1 })
+// Feldprüfungen für Inserate. Abhängigkeiten zwischen Feldern (Typ ↔ Kategorie ↔ Preistyp ↔ Abwicklung)
+// prüft der Controller auf dem vollständigen Inserat (checkListingConsistency).
+function listingFields({ partial }) {
+  const field = name => (partial ? body(name).optional() : body(name));
+  return [
+    field('title')
+      .isString().withMessage('Titel ist erforderlich.').bail()
+      .trim()
+      .notEmpty().withMessage('Titel ist erforderlich.')
+      .isLength({ max: 100 }).withMessage('Titel darf höchstens 100 Zeichen lang sein.'),
+    field('description')
+      .isString().withMessage('Beschreibung ist erforderlich.').bail()
+      .trim()
+      .notEmpty().withMessage('Beschreibung ist erforderlich.')
+      .isLength({ max: 2000 }).withMessage('Beschreibung darf höchstens 2000 Zeichen lang sein.'),
+    field('type').isIn(LISTING_TYPES).withMessage('Ungültiger Typ.'),
+    field('category').isIn(ALL_CATEGORIES).withMessage('Ungültige Kategorie.'),
+    field('priceType').isIn(ALL_PRICE_TYPES).withMessage('Ungültiger Preistyp.'),
+    field('fulfillmentType').isIn(ALL_FULFILLMENT).withMessage('Ungültige Abwicklungsart.'),
+    // null = "Nach Absprache"
+    body('price')
+      .optional({ values: 'null' })
+      .isFloat({ min: 0, max: MAX_PRICE }).withMessage('Preis muss eine Zahl zwischen 0 und 1 000 000 sein.')
+      .toFloat(),
+    field('availableInCantons')
+      .isArray({ min: 1, max: ACTIVE_CANTON_CODES.length })
       .withMessage('Mindestens ein Kanton muss ausgewählt werden.'),
     body('availableInCantons.*')
-      .isIn(CANTON_CODES)
-      .withMessage('Ungültiger Kanton in availableInCantons.'),
-    body('fulfillmentType')
-      .notEmpty().withMessage('Abwicklungsart ist erforderlich.')
-      .isIn(ALL_FULFILLMENT).withMessage('Ungültige Abwicklungsart.')
-      .custom((value, { req }) => {
-        const type = req.body.type;
-        if (type === 'rental' && !VALID_FULFILLMENT_RENTAL.includes(value)) {
-          throw new Error('Ungültige Abwicklungsart für Vermietung.');
-        }
-        if (type === 'service' && !VALID_FULFILLMENT_SERVICE.includes(value)) {
-          throw new Error('Ungültige Durchführungsart für Dienstleistung.');
-        }
-        return true;
-      }),
+      .isIn(ACTIVE_CANTON_CODES)
+      .withMessage('Ungültiger oder nicht verfügbarer Kanton.'),
+    field('contactEmail').isEmail().withMessage('Gültige Kontakt-E-Mail erforderlich.').bail().normalizeEmail({ all_lowercase: true, gmail_remove_dots: false, gmail_remove_subaddress: false, outlookdotcom_remove_subaddress: false, yahoo_remove_subaddress: false, icloud_remove_subaddress: false }),
+    phoneField('contactPhone'),
+  ];
+}
+
+const listingValidators = {
+  create: [...listingFields({ partial: false }), validate],
+  update: [
+    param('id').isString().trim().notEmpty().isLength({ max: 128 }),
+    ...listingFields({ partial: true }),
+    body('status').optional().isIn(OWNER_STATUSES).withMessage('Ungültiger Status.'),
     validate,
   ],
+  ownerRead: [
+    param('id').isString().trim().notEmpty().isLength({ max: 128 }),
+    validate,
+  ],
+};
+
+const promotionFields = [
+  body('isPromoted').optional().isBoolean({ strict: true }).withMessage('isPromoted muss true oder false sein.'),
+  body('promotedUntil').optional({ values: 'null' }).isISO8601({ strict: true }).withMessage('promotedUntil muss ein Datum sein.'),
+  body('promotionType').optional({ values: 'null' }).isString().bail().trim().isLength({ min: 1, max: 30 }).withMessage('Ungültiger Promotion-Typ.'),
+  body('promotionPrice')
+    .optional({ values: 'null' })
+    .isFloat({ min: 0, max: MAX_PRICE }).withMessage('Ungültiger Promotion-Preis.')
+    .toFloat(),
+];
+
+const adminListingValidators = {
   update: [
-    param('id').notEmpty(),
-    body('title').optional().trim().isLength({ max: 100 }),
-    body('description').optional().trim().isLength({ max: 2000 }),
-    body('type').optional().isIn(['service', 'rental']),
-    body('price').optional().isNumeric(),
-    body('priceType').optional().isIn(['hourly', 'daily', 'weekly', 'fixed', 'negotiable']),
-    body('status').optional().isIn(['active', 'inactive']),
-    body('availableInCantons')
-      .optional()
-      .isArray({ min: 1 })
-      .withMessage('Mindestens ein Kanton muss ausgewählt werden.'),
-    body('availableInCantons.*')
-      .optional()
-      .isIn(CANTON_CODES)
-      .withMessage('Ungültiger Kanton in availableInCantons.'),
-    body('fulfillmentType')
-      .optional()
-      .isIn(ALL_FULFILLMENT)
-      .withMessage('Ungültige Abwicklungsart.'),
+    param('id').isString().trim().notEmpty().isLength({ max: 128 }),
+    body('status').optional().isIn(ADMIN_STATUSES).withMessage('Ungültiger Status.'),
+    ...promotionFields,
+    validate,
+  ],
+  promote: [
+    param('id').isString().trim().notEmpty().isLength({ max: 128 }),
+    ...promotionFields,
     validate,
   ],
 };
@@ -182,4 +201,6 @@ const adminValidators = {
   ],
 };
 
-module.exports = { authValidators, listingValidators, contactValidators, userValidators, adminValidators };
+module.exports = {
+  authValidators, listingValidators, contactValidators, userValidators, adminValidators, adminListingValidators,
+};

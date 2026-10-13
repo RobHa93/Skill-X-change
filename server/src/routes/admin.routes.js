@@ -1,7 +1,7 @@
 const express = require('express');
 const { getAllUsers, updateUser, blockUser, getAllListings, updateListing, promoteListing } = require('../controllers/admin.controller');
 const { authenticate, requireAdmin } = require('../middleware/auth.middleware');
-const { adminValidators } = require('../validators');
+const { adminValidators, adminListingValidators } = require('../validators');
 
 const router = express.Router();
 
@@ -12,7 +12,7 @@ router.patch('/users/:id', ...adminValidators.updateUser, updateUser);
 router.patch('/users/:id/block', ...adminValidators.userId, blockUser);
 
 router.get('/listings', getAllListings);
-router.patch('/listings/:id', updateListing);
-router.patch('/listings/:id/promote', promoteListing);
+router.patch('/listings/:id', ...adminListingValidators.update, updateListing);
+router.patch('/listings/:id/promote', ...adminListingValidators.promote, promoteListing);
 
 module.exports = router;

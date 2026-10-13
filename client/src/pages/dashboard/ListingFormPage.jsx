@@ -19,7 +19,7 @@ const TYPE_OPTIONS = [
 
 const emptyForm = {
   title: '', description: '', type: 'service',
-  category: '', subCategory: '',
+  category: '',
   price: '', priceType: 'hourly',
   fulfillmentType: 'onsite',
   availableInCantons: [],
@@ -41,14 +41,13 @@ export default function ListingFormPage() {
 
   useEffect(() => {
     if (!isEdit) return
-    listingService.getListing(id)
+    listingService.getMyListing(id)
       .then(({ listing }) => {
         setForm({
           title: listing.title || '',
           description: listing.description || '',
           type: listing.type || 'service',
           category: listing.category || '',
-          subCategory: listing.subCategory || '',
           price: listing.price ?? '',
           priceType: listing.priceType || 'hourly',
           fulfillmentType: listing.fulfillmentType || (listing.type === 'rental' ? 'by_agreement' : 'onsite'),
@@ -112,10 +111,13 @@ export default function ListingFormPage() {
 
     setLoading(true)
     try {
+      const { status, ...fields } = form
       const data = {
-        ...form,
-        price: form.price ? Number(form.price) : null,
+        ...fields,
+        price: form.price === '' ? null : Number(form.price),
       }
+      // Status nur beim Bearbeiten senden – und nicht, wenn die Moderation das Inserat gesperrt hat
+      if (isEdit && status !== 'suspended') data.status = status
       if (isEdit) {
         await listingService.updateListing(id, data)
         setSuccess('Inserat erfolgreich aktualisiert.')
@@ -297,16 +299,23 @@ export default function ListingFormPage() {
           {isEdit && (
             <div className="card p-6">
               <h2 className="font-semibold text-gray-900 border-b border-gray-100 pb-3 mb-4">Status</h2>
-              <Select
-                label="Inseratsstatus"
-                name="status"
-                value={form.status}
-                onChange={handleChange}
-                options={[
-                  { value: 'active', label: 'Aktiv – öffentlich sichtbar' },
-                  { value: 'inactive', label: 'Inaktiv – nicht sichtbar' },
-                ]}
-              />
+              {form.status === 'suspended' ? (
+                <Alert
+                  type="warning"
+                  message="Dieses Inserat wurde von der Moderation gesperrt und ist nicht öffentlich sichtbar. Du kannst es weiterhin bearbeiten – freigeben kann es nur ein Admin."
+                />
+              ) : (
+                <Select
+                  label="Inseratsstatus"
+                  name="status"
+                  value={form.status}
+                  onChange={handleChange}
+                  options={[
+                    { value: 'active', label: 'Aktiv – öffentlich sichtbar' },
+                    { value: 'inactive', label: 'Inaktiv – nicht sichtbar' },
+                  ]}
+                />
+              )}
             </div>
           )}
 

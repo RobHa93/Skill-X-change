@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ListPlus, Pencil, Trash2, Eye, EyeOff, TrendingUp } from 'lucide-react'
 import { listingService } from '../../services/listing.service'
-import { formatPrice, formatDate } from '../../utils/helpers'
+import { formatPrice, formatDate, getListingStatus } from '../../utils/helpers'
 import { getCantonNames } from '../../utils/cantons'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
@@ -83,8 +83,8 @@ export default function MyListingsPage() {
                 <div className="flex items-center gap-2 flex-wrap mb-1">
                   <h3 className="font-semibold text-gray-900 truncate">{listing.title}</h3>
                   {listing.isPromoted && <span className="badge-promoted"><TrendingUp className="h-3 w-3" /> Boost</span>}
-                  <span className={`badge ${listing.status === 'active' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-gray-100 text-gray-600 border border-gray-200'}`}>
-                    {listing.status === 'active' ? 'Aktiv' : 'Inaktiv'}
+                  <span className={`badge ${getListingStatus(listing.status).className}`}>
+                    {getListingStatus(listing.status).label}
                   </span>
                 </div>
                 <p className="text-sm text-gray-500">
@@ -116,7 +116,10 @@ export default function MyListingsPage() {
                   size="sm"
                   onClick={() => toggleStatus(listing)}
                   loading={actionLoading === listing.id + '-status'}
-                  title={listing.status === 'active' ? 'Deaktivieren' : 'Aktivieren'}
+                  disabled={listing.status === 'suspended'}
+                  title={listing.status === 'suspended'
+                    ? 'Von der Moderation gesperrt'
+                    : listing.status === 'active' ? 'Deaktivieren' : 'Aktivieren'}
                 >
                   {listing.status === 'active' ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>

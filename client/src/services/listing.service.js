@@ -26,6 +26,12 @@ export const listingService = {
     return res.data
   },
 
+  // Eigenes Inserat inkl. inaktiver/gesperrter (für Bearbeiten und Vorschau)
+  async getMyListing(id) {
+    const res = await api.get(`/users/me/listings/${id}`)
+    return res.data
+  },
+
   async getMyListings() {
     const res = await api.get('/users/me/listings')
     return res.data

@@ -1,27 +1,42 @@
 const { v4: uuidv4 } = require('uuid');
 const xss = require('xss');
 const { getDb } = require('../config/firebase');
+const { checkListingConsistency } = require('../utils/listing-options');
 
-const ALLOWED_FIELDS = [
-  'title', 'description', 'type', 'category', 'subCategory',
+// Felder, die der Besitzer setzen darf. status ist nur beim Ändern erlaubt (siehe updateListing).
+// Bewusst nicht enthalten: id, ownerId, providerType, isPromoted/promotion*, createdAt, images, subCategory.
+const OWNER_FIELDS = [
+  'title', 'description', 'type', 'category',
   'price', 'priceType',
   'availableInCantons', 'fulfillmentType',
-  'images',
-  'contactEmail', 'contactPhone', 'status',
+  'contactEmail', 'contactPhone',
 ];
 
-function sanitizeListing(data) {
+function pickOwnerFields(data) {
   const result = {};
-  for (const key of ALLOWED_FIELDS) {
-    if (data[key] !== undefined) {
-      if (Array.isArray(data[key])) {
-        result[key] = data[key].map(v => typeof v === 'string' ? xss(v) : v);
-      } else {
-        result[key] = typeof data[key] === 'string' ? xss(data[key]) : data[key];
-      }
+  for (const key of OWNER_FIELDS) {
+    if (data[key] === undefined) continue;
+    const value = data[key];
+    if (Array.isArray(value)) {
+      result[key] = [...new Set(value)];
+    } else {
+      result[key] = typeof value === 'string' ? xss(value) : value;
     }
   }
+  if (result.contactPhone === '') result.contactPhone = null;
   return result;
+}
+
+function isPromotionActive(listing) {
+  if (!listing.isPromoted) return false;
+  if (!listing.promotedUntil) return true;
+  return new Date(listing.promotedUntil) > new Date();
+}
+
+// Öffentliche Sicht auf ein Inserat: keine Kontakt-E-Mail, keine internen Promotion-Daten.
+function toPublicListing(listing) {
+  const { contactEmail, promotionPrice, promotionType, ...rest } = listing;
+  return { ...rest, isPromoted: isPromotionActive(listing) };
 }
 
 // ─── GET /api/listings ───────────────────────────────────────────────────────
@@ -36,7 +51,7 @@ async function getListings(req, res, next) {
     } = req.query;
 
     const snapshot = await db.collection('listings').where('status', '==', 'active').get();
-    let listings = snapshot.docs.map(d => d.data());
+    let listings = snapshot.docs.map(d => toPublicListing(d.data()));
 
     // In-memory filters
     if (type) listings = listings.filter(l => l.type === type);
@@ -70,12 +85,8 @@ async function getListings(req, res, next) {
     else if (sort === 'priceDesc') listings.sort((a, b) => Number(b.price) - Number(a.price));
     else listings.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-    // Promoted always first
-    listings.sort((a, b) => {
-      if (a.isPromoted && !b.isPromoted) return -1;
-      if (!a.isPromoted && b.isPromoted) return 1;
-      return 0;
-    });
+    // Aktuell beworbene Inserate zuerst (isPromoted ist bereits um abgelaufene Boosts bereinigt)
+    listings.sort((a, b) => Number(b.isPromoted) - Number(a.isPromoted));
 
     // Pagination
     const pageNum = Math.max(1, parseInt(page, 10));
@@ -95,9 +106,11 @@ async function getListing(req, res, next) {
   try {
     const db = getDb();
     const doc = await db.collection('listings').doc(req.params.id).get();
-    if (!doc.exists) return res.status(404).json({ error: 'Inserat nicht gefunden.' });
+    // Öffentlich nur aktive Inserate – inaktive, gesperrte und gelöschte sind nicht auffindbar
+    if (!doc.exists || doc.data().status !== 'active') {
+      return res.status(404).json({ error: 'Inserat nicht gefunden.' });
+    }
     const listing = doc.data();
-    if (listing.status === 'deleted') return res.status(404).json({ error: 'Inserat nicht gefunden.' });
 
     // Öffentliche Anbieterdaten: nur Kanton anzeigen, nie Wohnort
     const ownerDoc = await db.collection('users').doc(listing.ownerId).get();
@@ -106,7 +119,7 @@ async function getListing(req, res, next) {
 
     const owner = {
       displayName: ownerData.displayName,
-      userType: ownerData.userType,
+      userType: ownerData.userType === 'business' ? 'business' : 'private',
       businessName: ownerData.businessName,
       isBusinessVerified: ownerData.isBusinessVerified,
       // Nur Kanton weitergeben, nie city oder plain-String-Wohnort
@@ -115,7 +128,7 @@ async function getListing(req, res, next) {
         : null,
     };
 
-    return res.json({ listing: { ...listing, owner } });
+    return res.json({ listing: { ...toPublicListing(listing), owner } });
   } catch (err) {
     next(err);
   }
@@ -129,15 +142,17 @@ async function createListing(req, res, next) {
     const id = uuidv4();
     const now = new Date().toISOString();
 
-    const userDoc = await db.collection('users').doc(req.user.userId).get();
-    const user = userDoc.data();
-
-    const sanitized = sanitizeListing(req.body);
+    const fields = pickOwnerFields(req.body);
+    const consistencyError = checkListingConsistency(fields);
+    if (consistencyError) return res.status(422).json({ error: consistencyError });
 
     const listing = {
+      price: null,
+      contactPhone: null,
+      ...fields,
       id,
       ownerId: req.user.userId,
-      providerType: user.userType === 'business' ? 'business' : 'private',
+      providerType: req.currentUser.userType === 'business' ? 'business' : 'private',
       isPromoted: false,
       promotedUntil: null,
       promotionType: null,
@@ -145,7 +160,6 @@ async function createListing(req, res, next) {
       status: 'active',
       createdAt: now,
       updatedAt: now,
-      ...sanitized,
     };
 
     await db.collection('listings').doc(id).set(listing);
@@ -169,8 +183,26 @@ async function updateListing(req, res, next) {
     }
     if (listing.status === 'deleted') return res.status(404).json({ error: 'Inserat nicht gefunden.' });
 
-    const sanitized = sanitizeListing(req.body);
-    const updates = { ...sanitized, updatedAt: new Date().toISOString() };
+    const updates = pickOwnerFields(req.body);
+
+    // Status: Besitzer nur active/inactive (Validator). Ein von der Moderation gesperrtes
+    // Inserat kann nur ein Admin über /api/admin/listings wieder freigeben.
+    if (req.body.status !== undefined && req.body.status !== listing.status) {
+      if (listing.status === 'suspended') {
+        return res.status(403).json({ error: 'Dieses Inserat wurde von der Moderation gesperrt und kann nicht selbst aktiviert werden.' });
+      }
+      updates.status = req.body.status;
+    }
+
+    // Nur prüfen, wenn abhängige Felder geändert werden – ältere Inserate ohne fulfillmentType
+    // sollen sich weiterhin aktivieren/deaktivieren und im Text bearbeiten lassen.
+    const touchesDependentFields = ['type', 'category', 'priceType', 'fulfillmentType'].some(f => f in updates);
+    if (touchesDependentFields) {
+      const consistencyError = checkListingConsistency({ ...listing, ...updates });
+      if (consistencyError) return res.status(422).json({ error: consistencyError });
+    }
+
+    updates.updatedAt = new Date().toISOString();
 
     await doc.ref.update(updates);
     const updated = await doc.ref.get();
@@ -200,4 +232,4 @@ async function deleteListing(req, res, next) {
   }
 }
 
-module.exports = { getListings, getListing, createListing, updateListing, deleteListing };
+module.exports = { getListings, getListing, createListing, updateListing, deleteListing, toPublicListing };

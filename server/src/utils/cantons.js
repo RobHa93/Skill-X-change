@@ -28,5 +28,7 @@ const CANTONS = [
 ];
 
 const CANTON_CODES = CANTONS.map(c => c.code);
+// Nur aktive Kantone dürfen für Inserate gewählt werden (deaktivierte = spätere Erweiterung)
+const ACTIVE_CANTON_CODES = CANTONS.filter(c => c.enabled).map(c => c.code);
 
-module.exports = { CANTONS, CANTON_CODES };
+module.exports = { CANTONS, CANTON_CODES, ACTIVE_CANTON_CODES };

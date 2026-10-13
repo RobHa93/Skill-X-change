@@ -6,7 +6,8 @@ import {
   Truck, MonitorSmartphone, HandshakeIcon
 } from 'lucide-react'
 import { listingService } from '../services/listing.service'
-import { formatPrice, formatDate, getFulfillmentLabel } from '../utils/helpers'
+import { formatPrice, formatDate, getFulfillmentLabel, getListingStatus } from '../utils/helpers'
+import { useAuth } from '../context/AuthContext'
 import { getCantonName, getCantonNames } from '../utils/cantons'
 import LoadingSpinner from '../components/shared/LoadingSpinner'
 import Alert from '../components/shared/Alert'
@@ -33,17 +34,49 @@ function ownerCantonLabel(owner) {
 
 export default function ListingDetailPage() {
   const { id } = useParams()
+  const { user, loading: authLoading } = useAuth()
   const [listing, setListing] = useState(null)
+  const [isPreview, setIsPreview] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showContact, setShowContact] = useState(false)
 
   useEffect(() => {
-    listingService.getListing(id)
-      .then(({ listing }) => setListing(listing))
-      .catch(() => setError('Inserat konnte nicht geladen werden.'))
-      .finally(() => setLoading(false))
-  }, [id])
+    if (authLoading) return
+    let cancelled = false
+    setLoading(true)
+    setError('')
+
+    async function load() {
+      try {
+        const { listing } = await listingService.getListing(id)
+        if (!cancelled) { setListing(listing); setIsPreview(false) }
+      } catch (err) {
+        // Nicht öffentlich (inaktiv/gesperrt)? Besitzer und Admins sehen eine Vorschau.
+        if (err.response?.status === 404 && user) {
+          try {
+            const { listing } = await listingService.getMyListing(id)
+            const owner = listing.ownerId === user.id
+              ? { displayName: user.displayName, userType: user.userType, businessName: user.businessName, location: user.location }
+              : undefined
+            if (!cancelled) { setListing({ ...listing, owner }); setIsPreview(true) }
+            return
+          } catch {
+            // fällt auf die Fehlermeldung unten zurück
+          }
+        }
+        if (!cancelled) {
+          setError(err.response?.status === 404
+            ? 'Dieses Inserat existiert nicht oder ist nicht mehr verfügbar.'
+            : 'Inserat konnte nicht geladen werden.')
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    load()
+    return () => { cancelled = true }
+  }, [id, user, authLoading])
 
   if (loading) return <LoadingSpinner fullPage />
   if (error) return (
@@ -63,6 +96,15 @@ export default function ListingDetailPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {isPreview && (
+        <div className="mb-5">
+          <Alert
+            type="warning"
+            message={`Vorschau – dieses Inserat ist nicht öffentlich sichtbar (Status: ${getListingStatus(listing.status).label}).`}
+          />
+        </div>
+      )}
+
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6">
         <Link to="/listings" className="hover:text-primary-600 flex items-center gap-1">
@@ -171,14 +213,16 @@ export default function ListingDetailPage() {
               </div>
             )}
 
-            {/* Contact button */}
-            <button
-              onClick={() => setShowContact(true)}
-              className="btn-primary w-full justify-center gap-2 py-3"
-            >
-              <MessageSquare className="h-4 w-4" />
-              Kontakt aufnehmen
-            </button>
+            {/* Contact button – in der Vorschau nicht möglich, weil das Inserat nicht öffentlich ist */}
+            {!isPreview && (
+              <button
+                onClick={() => setShowContact(true)}
+                className="btn-primary w-full justify-center gap-2 py-3"
+              >
+                <MessageSquare className="h-4 w-4" />
+                Kontakt aufnehmen
+              </button>
+            )}
 
             {listing.contactPhone && (
               <a
