@@ -10,6 +10,8 @@ const listingRoutes = require('./routes/listing.routes');
 const contactRoutes = require('./routes/contact.routes');
 const adminRoutes = require('./routes/admin.routes');
 const { errorHandler } = require('./middleware/error.middleware');
+const { createRequestLogger } = require('./middleware/request-logger.middleware');
+const { getDb } = require('./config/firebase');
 
 const app = express();
 
@@ -20,6 +22,22 @@ app.disable('x-powered-by');
 
 // ─── Security Headers ────────────────────────────────────────────────────────
 app.use(helmet());
+
+// ─── Zugriffs-Log (ohne IP/Query) ────────────────────────────────────────────
+if (process.env.NODE_ENV !== 'test') app.use(createRequestLogger());
+
+// ─── Health Checks (vor dem Rate-Limit, für Monitoring-Dienste) ──────────────
+// /api/health: Prozess läuft. /api/health/ready: zusätzlich Datenbank erreichbar.
+app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+app.get('/api/health/ready', async (_req, res) => {
+  try {
+    await getDb().collection('_health').doc('ping').get();
+    res.json({ status: 'ok', database: 'ok' });
+  } catch (err) {
+    console.error('[Health] Datenbank nicht erreichbar:', err.message);
+    res.status(503).json({ status: 'error', database: 'error' });
+  }
+});
 
 // ─── CORS ────────────────────────────────────────────────────────────────────
 const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',').map(o => o.trim());
@@ -53,9 +71,6 @@ app.use('/api/users', userRoutes);
 app.use('/api/listings', listingRoutes);
 app.use('/api/listings', contactRoutes);
 app.use('/api/admin', adminRoutes);
-
-// ─── Health Check ────────────────────────────────────────────────────────────
-app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
 // ─── 404 Handler ─────────────────────────────────────────────────────────────
 app.use((_req, res) => res.status(404).json({ error: 'Route nicht gefunden.' }));
