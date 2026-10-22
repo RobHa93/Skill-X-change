@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ProtectedRoute, AdminRoute, GuestRoute } from './routes/guards'
+import ScrollToTop from './components/layout/ScrollToTop'
+import BackToTop from './components/layout/BackToTop'
 
 // Layouts
 import MainLayout from './layouts/MainLayout'
@@ -36,6 +38,8 @@ import AdminListingsPage from './pages/admin/AdminListingsPage'
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
+      <BackToTop />
       <AuthProvider>
         <Routes>
           {/* Public Routes (with Navbar/Footer) */}

@@ -1,14 +1,22 @@
 import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, X, LogOut, User, LayoutDashboard, Shield } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import LogoGross from '../../assets/img/SkillXchange_Logo_gross.png'
 import { isAdminUser } from '../../utils/helpers'
+import { scrollToPageTop } from '../../utils/scroll'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+
+  // Auf der Startseite selbst ändert der Link die Adresse nicht – dann nach oben scrollen
+  function handleLogoClick() {
+    setMenuOpen(false)
+    if (pathname === '/') scrollToPageTop()
+  }
 
   function handleLogout() {
     logout()
@@ -31,7 +39,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-[4.5rem]">
           {/* Logo */}
-          <Link to="/" className="flex items-center shrink-0">
+          <Link to="/" onClick={handleLogoClick} className="flex items-center shrink-0">
             <img
               src={LogoGross}
               alt="skillXchange – Startseite"
