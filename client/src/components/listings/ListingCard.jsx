@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { MapPin, TrendingUp, BriefcaseBusiness, BadgeCheck } from 'lucide-react'
 import { formatPrice, getFulfillmentLabel, getCategoryLabel, getListingTypeLabel } from '../../utils/helpers'
 import { getCantonName } from '../../utils/cantons'
-import { getCategoryIcon } from './categoryIcons'
+import ListingThumb from './ListingThumb'
 
 // Inseratkarte: auf Mobile kompakt (Bild links), ab sm als Kachel mit Titelbild oben
 export default function ListingCard({ listing }) {
@@ -15,8 +15,6 @@ export default function ListingCard({ listing }) {
     ? `${getCantonName(cantons[0])}${cantons.length > 1 ? ` +${cantons.length - 1}` : ''}`
     : null
 
-  const coverUrl = Array.isArray(listing.images) ? listing.images[0]?.url : null
-  const CategoryIcon = getCategoryIcon(listing.type, listing.category)
   const isBusiness = listing.providerType === 'business'
 
   return (
@@ -25,19 +23,12 @@ export default function ListingCard({ listing }) {
       className={`group flex sm:flex-col overflow-hidden rounded-xl bg-white ring-1 transition duration-300 ease-out-expo hover:-translate-y-0.5 hover:shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${isPromoted ? 'ring-accent-300' : 'ring-primary-100 hover:ring-primary-300'}`}
     >
       {/* Bild bzw. Platzhalter */}
-      <div className="relative w-28 min-h-[7.5rem] shrink-0 sm:w-auto sm:min-h-0 sm:aspect-[4/3] bg-primary-50 overflow-hidden">
-        {coverUrl ? (
-          <img
-            src={coverUrl}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <CategoryIcon className="h-8 w-8 sm:h-10 sm:w-10 text-primary-300" aria-hidden="true" />
-          </div>
-        )}
+      <div className="relative w-28 min-h-[7.5rem] shrink-0 sm:w-auto sm:min-h-0 sm:aspect-[4/3] overflow-hidden">
+        <ListingThumb
+          listing={listing}
+          iconClassName="h-8 w-8 sm:h-10 sm:w-10"
+          className="absolute inset-0 transition-transform duration-500 ease-out-expo group-hover:scale-[1.03]"
+        />
         {isPromoted && (
           <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-white/95 px-1.5 py-0.5 text-[11px] font-semibold text-accent-700 shadow-sm">
             <TrendingUp className="h-3 w-3" aria-hidden="true" />
