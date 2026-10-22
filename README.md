@@ -170,6 +170,7 @@ Die Tests starten die echte Express-App mit einer In-Memory-Fake-Datenbank
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) – Hosting, Firebase, E-Mail, Monitoring, Go-live-Checkliste
 - [docs/RECHTLICHES.md](docs/RECHTLICHES.md) – offene rechtliche Fragen (zur Prüfung durch eine Fachperson)
 - [docs/BETA-PLAN.md](docs/BETA-PLAN.md) – Beta in der Nordwestschweiz
+- [docs/AGENT-SKILLS.md](docs/AGENT-SKILLS.md) – Design-Skills für Claude Code, Einrichtung auf anderen PCs
 
 ## Lizenz
 
