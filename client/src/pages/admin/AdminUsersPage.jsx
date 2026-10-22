@@ -54,7 +54,7 @@ export default function AdminUsersPage() {
       </div>
 
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" aria-hidden="true" />
         <input
           type="search"
           value={searchInput}
@@ -81,7 +81,7 @@ export default function AdminUsersPage() {
             </thead>
             <tbody className="divide-y divide-primary-100">
               {users.map(user => (
-                <tr key={user.id} className={`hover:bg-gray-50 ${user.isBlocked ? 'opacity-60' : ''}`}>
+                <tr key={user.id} className={`hover:bg-paper/70 ${user.isBlocked ? 'opacity-60' : ''}`}>
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink">{user.displayName}</p>
                     <p className="text-gray-600 text-xs">{user.email}</p>
@@ -96,12 +96,12 @@ export default function AdminUsersPage() {
                       {isAdminUser(user) ? 'Admin' : user.userType === 'business' ? 'Gewerbe' : 'Privat'}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{formatDate(user.createdAt)}</td>
+                  <td className="px-4 py-3 text-gray-600 tabular-nums">{formatDate(user.createdAt)}</td>
                   <td className="px-4 py-3">
                     {user.isBlocked ? (
-                      <span className="badge bg-red-50 text-red-600 border border-red-200">Gesperrt</span>
+                      <span className="badge bg-red-50 text-red-700 border border-red-200">Gesperrt</span>
                     ) : (
-                      <span className="badge bg-green-50 text-green-600 border border-green-200">Aktiv</span>
+                      <span className="badge bg-green-50 text-green-700 border border-green-200">Aktiv</span>
                     )}
                     {user.userType === 'business' && user.isBusinessVerified && (
                       <span className="badge badge-business border ml-1">Verifiziert</span>
@@ -130,7 +130,8 @@ export default function AdminUsersPage() {
                               loading={actionLoading === user.id + '-biz'}
                               title={user.isBusinessVerified ? 'Verifizierung entfernen' : 'Als verifiziert markieren'}
                             >
-                              <Building className="h-3.5 w-3.5" />
+                              <Building className="h-3.5 w-3.5" aria-hidden="true" />
+                              {user.isBusinessVerified ? 'Verifizierung aufheben' : 'Verifizieren'}
                             </Button>
                           )}
                         </>

@@ -17,8 +17,8 @@ export default function AdminLayout() {
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm text-gray-600">Plattformverwaltung</p>
             <h1 className="text-2xl text-ink leading-tight">Admin-Bereich</h1>
+            <p className="text-sm text-gray-600">Benutzer und Inserate verwalten</p>
           </div>
           <Link to="/dashboard" className="ml-auto btn-secondary text-sm py-2">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

@@ -1,13 +1,14 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { TrendingUp, Eye, EyeOff, Trash2, ExternalLink, Search } from 'lucide-react'
+import { TrendingUp, Ban, CircleCheck, Trash2, ExternalLink, Search } from 'lucide-react'
 import { adminService } from '../../services/admin.service'
-import { formatDate, formatPrice, getListingStatus } from '../../utils/helpers'
+import { formatDate, formatPrice, getListingStatus, getListingTypeLabel } from '../../utils/helpers'
 import { getCantonNames } from '../../utils/cantons'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
+import ListingThumb from '../../components/listings/ListingThumb'
 import Select from '../../components/ui/Select'
 import Pagination from '../../components/ui/Pagination'
 import { useAdminList } from './useAdminList'
@@ -108,7 +109,7 @@ export default function AdminListingsPage() {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" aria-hidden="true" />
           <input
             type="search"
             value={searchInput}
@@ -140,65 +141,82 @@ export default function AdminListingsPage() {
             </thead>
             <tbody className="divide-y divide-primary-100">
               {listings.map(listing => (
-                <tr key={listing.id} className="hover:bg-gray-50">
+                <tr key={listing.id} className="hover:bg-paper/70">
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium text-ink truncate max-w-[180px]">{listing.title}</p>
-                      {listing.isPromoted && (
-                        <span className="badge-promoted inline-flex items-center gap-0.5 flex-shrink-0">
-                          <TrendingUp className="h-3 w-3" />
-                        </span>
-                      )}
+                    <div className="flex items-center gap-3">
+                      <ListingThumb listing={listing} className="h-10 w-10 shrink-0 rounded-lg" iconClassName="h-4 w-4" />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium text-ink truncate max-w-[220px]">{listing.title}</p>
+                          {listing.isPromoted && (
+                            <span className="badge-promoted inline-flex items-center gap-0.5 flex-shrink-0" title="Geboostet">
+                              <TrendingUp className="h-3 w-3" aria-hidden="true" />
+                              <span className="sr-only">Geboostet</span>
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-gray-600">{getCantonNames(listing.availableInCantons) || listing.location}</p>
+                      </div>
                     </div>
-                    <p className="text-xs text-gray-600">{getCantonNames(listing.availableInCantons) || listing.location}</p>
                   </td>
                   <td className="px-4 py-3">
                     <span className={listing.type === 'service' ? 'badge-service' : 'badge-rental'}>
-                      {listing.type === 'service' ? 'Service' : 'Miete'}
+                      {getListingTypeLabel(listing.type)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{formatPrice(listing.price, listing.priceType)}</td>
+                  <td className="px-4 py-3 text-gray-600 whitespace-nowrap tabular-nums">{formatPrice(listing.price, listing.priceType)}</td>
                   <td className="px-4 py-3">
                     <span className={`badge ${getListingStatus(listing.status).className}`}>
                       {getListingStatus(listing.status).label}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{formatDate(listing.createdAt)}</td>
+                  <td className="px-4 py-3 text-gray-600 tabular-nums">{formatDate(listing.createdAt)}</td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-1.5">
-                      <Link to={`/listings/${listing.id}`} className="btn-ghost p-1.5" title="Vorschau">
-                        <ExternalLink className="h-3.5 w-3.5" />
+                    <div className="flex items-center gap-1">
+                      <Link
+                        to={`/listings/${listing.id}`}
+                        className="inline-flex items-center justify-center rounded-full p-2.5 text-gray-600 hover:bg-primary-50 hover:text-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                        aria-label={`Vorschau von «${listing.title}»`}
+                        title="Vorschau"
+                      >
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       </Link>
                       <Button
                         variant={listing.isPromoted ? 'secondary' : 'ghost'}
-                        size="sm"
+                        size="icon"
                         onClick={() => togglePromote(listing)}
                         loading={actionLoading === listing.id + '-promote'}
+                        aria-pressed={Boolean(listing.isPromoted)}
+                        aria-label={listing.isPromoted ? 'Boost entfernen' : '7 Tage boosten'}
                         title={listing.isPromoted ? 'Boost entfernen' : '7 Tage boosten'}
-                        className={listing.isPromoted ? 'text-amber-600 border-amber-300' : ''}
+                        className={listing.isPromoted ? 'text-amber-700 border-amber-300' : ''}
                       >
-                        <TrendingUp className="h-3.5 w-3.5" />
+                        <TrendingUp className="h-4 w-4" aria-hidden="true" />
                       </Button>
                       {listing.status !== 'deleted' && (
                         <>
                           <Button
                             variant="ghost"
-                            size="sm"
+                            size="icon"
                             onClick={() => toggleStatus(listing)}
                             loading={actionLoading === listing.id + '-status'}
+                            aria-label={listing.status === 'suspended' ? 'Freigeben' : 'Sperren (Moderation)'}
                             title={listing.status === 'suspended' ? 'Freigeben' : 'Sperren (Moderation)'}
                           >
-                            {listing.status === 'suspended' ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                            {listing.status === 'suspended'
+                              ? <CircleCheck className="h-4 w-4" aria-hidden="true" />
+                              : <Ban className="h-4 w-4" aria-hidden="true" />}
                           </Button>
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="text-red-500 hover:bg-red-50"
+                            size="icon"
+                            className="text-red-700 hover:bg-red-50"
                             onClick={() => deleteListing(listing)}
                             loading={actionLoading === listing.id + '-delete'}
+                            aria-label={`«${listing.title}» löschen`}
                             title="Löschen"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </Button>
                         </>
                       )}
