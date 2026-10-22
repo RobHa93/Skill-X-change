@@ -3,7 +3,7 @@ import BrandIcon from '../shared/BrandIcon'
 
 export default function Footer() {
   return (
-    <footer className="bg-ink text-gray-600 mt-auto">
+    <footer className="bg-ink text-primary-100/75 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
@@ -15,7 +15,7 @@ export default function Footer() {
             <p className="text-sm leading-relaxed max-w-sm">
               Die Plattform für Dienstleistungen, Werkzeugvermietung und Event-Equipment in deiner Region. Verbindet Menschen – Abwicklung direkt zwischen Anbieter und Interessent.
             </p>
-            <p className="mt-4 text-xs text-gray-600">
+            <p className="mt-4 text-xs text-primary-100/60">
               skillXchange vermittelt nur. Keine Zahlungsabwicklung über die Plattform.
             </p>
           </div>
@@ -40,7 +40,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-white/10 mt-10 pt-6 text-sm text-center text-gray-600">
+        <div className="border-t border-white/10 mt-10 pt-6 text-sm text-center text-primary-100/60">
           © {new Date().getFullYear()} skillXchange. Alle Rechte vorbehalten.
         </div>
       </div>
