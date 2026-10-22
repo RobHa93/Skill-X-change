@@ -1,14 +1,18 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Wrench, PartyPopper, Search, ArrowRight, ArrowUpRight,
-  CheckCircle, Users, Handshake, ChevronRight,
+  Check, Handshake, ChevronRight,
   Hammer, Leaf, Truck, Sparkles, BriefcaseBusiness, MapPin, Zap, LayoutGrid
 } from 'lucide-react'
 import Reveal from '../components/shared/Reveal'
+import ListingCard, { ListingCardSkeleton } from '../components/listings/ListingCard'
+import { listingService } from '../services/listing.service'
 import { LISTING_CATEGORIES } from '../utils/helpers'
 import { ACTIVE_CANTONS } from '../utils/cantons'
 import HeroPerson from '../assets/img/hero-person.png'
+
+const LATEST_COUNT = 4
 
 function categoryLinks(type, values) {
   return values.map(value => {
@@ -83,9 +87,26 @@ const seekerBenefits = [
   'Gewerbe-Anbieter klar erkennbar',
 ]
 
+// Neueste öffentliche Inserate für die Startseite. Fehler blenden den Abschnitt nur aus –
+// die Startseite soll ohne Backend nicht mit einer Fehlermeldung beginnen.
+function useLatestListings(count) {
+  const [state, setState] = useState({ listings: [], loading: true })
+
+  useEffect(() => {
+    let cancelled = false
+    listingService.getListings({ limit: count })
+      .then(({ listings }) => { if (!cancelled) setState({ listings, loading: false }) })
+      .catch(() => { if (!cancelled) setState({ listings: [], loading: false }) })
+    return () => { cancelled = true }
+  }, [count])
+
+  return state
+}
+
 export default function LandingPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const navigate = useNavigate()
+  const latest = useLatestListings(LATEST_COUNT)
 
   function handleSearch(e) {
     e.preventDefault()
@@ -249,43 +270,68 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── Angebot nach Bereich (mit Kategorien) ──────────────────── */}
-      <section className="py-20 lg:py-28 bg-cream border-y border-primary-100/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      {/* ─── Neueste Inserate ─────────────────────────────────────────── */}
+      {(latest.loading || latest.listings.length > 0) && (
+        <section aria-labelledby="neu-heading" className="py-16 lg:py-20 bg-cream border-y border-primary-100/70">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-end justify-between gap-6 mb-8">
+              <div>
+                <h2 id="neu-heading" className="text-3xl lg:text-4xl text-ink">Neu auf skillXchange</h2>
+                <p className="mt-2 text-gray-600 max-w-xl text-pretty">
+                  Frisch inseriert – Dienstleistungen und Mietangebote aus deiner Region.
+                </p>
+              </div>
+              <Link to="/listings" className="hidden sm:inline-flex items-center gap-1.5 shrink-0 py-2 font-semibold text-primary-700 hover:text-primary-800 group/all">
+                Alle Inserate
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out-expo group-hover/all:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5" aria-busy={latest.loading}>
+              {latest.loading
+                ? Array.from({ length: LATEST_COUNT }, (_, i) => <ListingCardSkeleton key={i} />)
+                : latest.listings.map(listing => <ListingCard key={listing.id} listing={listing} />)}
+            </div>
+
+            <Link to="/listings" className="sm:hidden btn-secondary w-full mt-6">
+              Alle Inserate <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* ─── Bereiche mit Kategorien ──────────────────────────────────── */}
+      <section aria-labelledby="bereiche-heading" className="py-20 lg:py-28 bg-paper">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           <Reveal className="lg:col-span-4 lg:sticky lg:top-32 self-start">
-            <p className="font-display italic text-lg text-accent-600 mb-3">Drei Bereiche, eine Plattform</p>
-            <h2 className="text-4xl lg:text-5xl text-ink mb-5 leading-[1.05]">Was du auf skillXchange findest</h2>
-            <p className="text-lg text-gray-600 leading-relaxed mb-8">
+            <h2 id="bereiche-heading" className="text-4xl lg:text-5xl text-ink mb-5 leading-[1.05]">
+              Was du auf skillXchange <span className="italic font-medium text-primary-600">findest</span>
+            </h2>
+            <p className="text-lg text-gray-600 leading-relaxed text-pretty">
               Dienstleistungen und Mietangebote von Privatpersonen und Gewerbe – sortiert nach Kategorie, gefiltert nach Kanton.
             </p>
-            <Link to="/listings" className="btn-secondary">
-              Alle Inserate <ArrowRight className="h-4 w-4" />
-            </Link>
           </Reveal>
 
-          <div className="lg:col-span-8 space-y-4">
+          <ul className="lg:col-span-8 border-t border-primary-200/80">
             {offerings.map(({ icon: Icon, title, description, href, tone, categories }, i) => (
-              <Reveal
-                key={title}
-                delay={i * 120}
-                className="group rounded-2xl bg-white p-6 sm:p-8 ring-1 ring-primary-100 hover:ring-primary-300 hover:shadow-lift transition-all duration-500 ease-out-expo"
-              >
-                <div className="flex flex-col sm:flex-row gap-5 sm:gap-7">
-                  <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${tone} transition-transform duration-500 ease-spring group-hover:-rotate-6 group-hover:scale-110`}>
-                    <Icon className="h-6 w-6" />
+              <Reveal as="li" key={title} delay={i * 120} className="border-b border-primary-200/80 py-8 sm:py-10">
+                <div className="flex flex-col sm:flex-row gap-5 sm:gap-8">
+                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <Link to={href} className="inline-flex items-center gap-2 group/title">
-                      <h3 className="text-2xl text-ink group-hover/title:text-primary-600 transition-colors">{title}</h3>
-                      <ArrowUpRight className="h-5 w-5 text-primary-400 transition-transform duration-300 ease-out-expo group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5" />
-                    </Link>
-                    <p className="text-gray-600 leading-relaxed mt-2 mb-5 max-w-xl">{description}</p>
-                    <div className="flex flex-wrap gap-2">
+                    <h3 className="text-2xl sm:text-3xl text-ink leading-tight">
+                      <Link to={href} className="group/title hover:text-primary-700 transition-colors focus:outline-none focus-visible:underline decoration-2 underline-offset-4">
+                        <TitleWithArrow title={title} />
+                      </Link>
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed mt-2 mb-5 max-w-xl text-pretty">{description}</p>
+                    <div className="flex flex-wrap gap-x-2 gap-y-3">
                       {categories.map(c => (
                         <Link
                           key={c.href}
                           to={c.href}
-                          className="rounded-full bg-paper px-3 py-1 text-sm text-gray-700 ring-1 ring-primary-100 hover:bg-primary-700 hover:text-white hover:ring-primary-700 transition-colors duration-200"
+                          className="relative rounded-full bg-white px-3 py-1 text-sm text-gray-700 ring-1 ring-primary-100 hover:bg-primary-700 hover:text-white hover:ring-primary-700 transition-colors duration-200 after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                         >
                           {c.label}
                         </Link>
@@ -295,134 +341,119 @@ export default function LandingPage() {
                 </div>
               </Reveal>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      {/* ─── How it works ─────────────────────────────────────────────── */}
-      <section className="py-20 lg:py-28 bg-paper">
+      {/* ─── Ablauf ───────────────────────────────────────────────────── */}
+      <section aria-labelledby="ablauf-heading" className="py-20 lg:py-28 bg-cream border-y border-primary-100/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="max-w-xl mb-14">
-            <p className="font-display italic text-lg text-accent-600 mb-3">Einfach erklärt</p>
-            <h2 className="text-4xl lg:text-5xl text-ink mb-4">So funktioniert es</h2>
+          <Reveal className="max-w-xl mb-12 lg:mb-14">
+            <h2 id="ablauf-heading" className="text-4xl lg:text-5xl text-ink mb-4">So funktioniert es</h2>
             <p className="text-lg text-gray-600">In drei Schritten zum richtigen Angebot.</p>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
+          <ol className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
             {steps.map(({ step, title, desc }, i) => (
-              <Reveal key={step} delay={i * 150} className="relative pt-6 border-t border-primary-200">
-                <span className="absolute -top-px left-0 h-0.5 w-16 bg-accent-400" />
-                <span className="font-display italic text-5xl text-primary-300 leading-none">{step}</span>
+              <Reveal as="li" key={step} delay={i * 150} className="relative pt-6 border-t border-primary-200">
+                <span aria-hidden="true" className="absolute -top-px left-0 h-0.5 w-16 bg-accent-400" />
+                <span aria-hidden="true" className="font-display italic text-5xl text-primary-300 leading-none">{step}</span>
                 <h3 className="text-xl text-ink mt-4 mb-2">{title}</h3>
-                <p className="text-gray-600 leading-relaxed">{desc}</p>
+                <p className="text-gray-600 leading-relaxed text-pretty">{desc}</p>
               </Reveal>
             ))}
-          </div>
+          </ol>
 
-          <Reveal className="mt-14">
-            <Link to="/listings" className="btn-primary px-8 py-3.5 text-base">
-              Inserate durchsuchen <ArrowRight className="h-5 w-5" />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ─── Benefits ─────────────────────────────────────────────────── */}
-      <section className="pb-20 lg:pb-28 bg-paper">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="max-w-xl mb-12">
-            <h2 className="text-4xl lg:text-5xl text-ink">Vorteile für alle</h2>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Provider Benefits */}
-            <Reveal className="relative overflow-hidden rounded-3xl bg-primary-800 text-white p-8 lg:p-10 flex flex-col">
-              <div aria-hidden="true" className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-primary-500/40 blur-3xl" />
-              <div className="relative flex items-center gap-3 mb-7">
-                <div className="p-2.5 bg-white/10 rounded-xl ring-1 ring-white/15">
-                  <BriefcaseBusiness className="h-5 w-5 text-primary-100" />
-                </div>
-                <h3 className="text-2xl">Für Anbieter</h3>
-              </div>
-              <ul className="relative space-y-3.5 mb-9">
-                {providerBenefits.map(b => (
-                  <li key={b} className="flex items-center gap-3 text-primary-50">
-                    <CheckCircle className="h-5 w-5 text-accent-300 shrink-0" />
-                    {b}
-                  </li>
-                ))}
-              </ul>
-              <Link to="/register" className="relative mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-accent-300 text-ink font-semibold py-3 hover:bg-accent-200 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out-expo">
-                Kostenlos Inserat erstellen
-              </Link>
-            </Reveal>
-
-            {/* Seeker Benefits */}
-            <Reveal delay={120} className="rounded-3xl bg-white ring-1 ring-primary-100 p-8 lg:p-10 flex flex-col">
-              <div className="flex items-center gap-3 mb-7">
-                <div className="p-2.5 bg-accent-50 rounded-xl ring-1 ring-accent-100">
-                  <Users className="h-5 w-5 text-accent-600" />
-                </div>
-                <h3 className="text-2xl text-ink">Für Suchende</h3>
-              </div>
-              <ul className="space-y-3.5 mb-9">
-                {seekerBenefits.map(b => (
-                  <li key={b} className="flex items-center gap-3 text-gray-700">
-                    <CheckCircle className="h-5 w-5 text-primary-500 shrink-0" />
-                    {b}
-                  </li>
-                ))}
-              </ul>
-              <Link to="/listings" className="btn-secondary mt-auto w-full py-3">
-                Angebote entdecken
-              </Link>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── Trust / Disclaimer ───────────────────────────────────────── */}
-      <section className="py-14 bg-accent-50 border-y border-accent-100">
-        <Reveal className="max-w-3xl mx-auto px-4 text-center">
-          <Handshake className="h-9 w-9 text-accent-600 mx-auto mb-4" />
-          <h3 className="text-2xl text-ink mb-3">Transparente Plattform</h3>
-          <p className="text-gray-700 leading-relaxed">
-            skillXchange vermittelt nur den Kontakt zwischen Anbieter und Interessent.
-            Zahlung und Abwicklung erfolgen direkt zwischen den Nutzern.
-            Die Plattform übernimmt keine Garantie für Leistungen oder Vereinbarungen.
-          </p>
-        </Reveal>
-      </section>
-
-      {/* ─── CTA Banner ───────────────────────────────────────────────── */}
-      <section className="py-20 bg-paper">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="relative isolate overflow-hidden rounded-[2rem] bg-primary-700 px-6 py-16 sm:px-12 text-center text-white">
-            <div aria-hidden="true" className="absolute -top-32 -left-20 -z-10 h-80 w-80 rounded-full bg-primary-400/50 blur-3xl animate-drift" />
-            <div aria-hidden="true" className="absolute -bottom-32 -right-10 -z-10 h-80 w-80 rounded-full bg-accent-400/40 blur-3xl animate-drift [animation-delay:-9s]" />
-            <h2 className="text-4xl lg:text-5xl mb-4">
-              Jetzt <span className="italic font-medium text-accent-200">mitmachen</span>
-            </h2>
-            <p className="text-primary-100 text-lg mb-9 max-w-xl mx-auto">
-              Erstelle kostenlos dein Profil und schalte dein erstes Inserat.
+          <Reveal className="mt-12 lg:mt-14 flex gap-4 rounded-2xl bg-white/70 ring-1 ring-primary-100 p-5 sm:p-6 max-w-3xl">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-100 text-accent-700">
+              <Handshake className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="text-sm sm:text-base text-gray-700 leading-relaxed text-pretty">
+              <span className="font-semibold text-ink">Transparente Plattform: </span>
+              skillXchange vermittelt nur den Kontakt zwischen Anbieter und Interessent.
+              Zahlung und Abwicklung erfolgen direkt zwischen den Nutzern.
+              Die Plattform übernimmt keine Garantie für Leistungen oder Vereinbarungen.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-primary-800 font-semibold px-8 py-3.5 hover:bg-accent-100 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 ease-out-expo"
-              >
-                Kostenlos registrieren <ChevronRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center px-8 py-3.5 font-semibold rounded-full ring-1 ring-white/30 text-white hover:bg-white/10 transition-colors"
-              >
-                Bereits registriert? Einloggen
-              </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ─── Mitmachen: Vorteile und Registrierung ────────────────────── */}
+      <section aria-labelledby="mitmachen-heading" className="py-20 lg:py-24 bg-paper">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal className="relative isolate overflow-hidden rounded-[2rem] bg-primary-800 text-white px-6 py-12 sm:px-10 sm:py-14 lg:px-14 lg:py-16">
+            <div aria-hidden="true" className="absolute -top-40 -right-24 -z-10 h-[28rem] w-[28rem] rounded-full bg-primary-500/35 blur-3xl" />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10">
+              <div className="lg:col-span-5 flex flex-col">
+                <h2 id="mitmachen-heading" className="text-4xl lg:text-5xl leading-[1.05] mb-4">
+                  Jetzt <span className="italic font-medium text-accent-200">mitmachen</span>
+                </h2>
+                <p className="text-primary-100 text-lg mb-9 max-w-md text-pretty">
+                  Erstelle kostenlos dein Profil und schalte dein erstes Inserat.
+                </p>
+                <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 lg:mt-auto">
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-300 text-ink font-semibold px-7 py-3.5 hover:bg-accent-200 hover:-translate-y-0.5 active:scale-[0.98] transition duration-300 ease-out-expo focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-200 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-800"
+                  >
+                    Kostenlos registrieren <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center justify-center whitespace-nowrap px-7 py-3.5 font-semibold rounded-full ring-1 ring-white/30 text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    Bereits registriert? Einloggen
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-10 sm:gap-8 lg:pl-10 lg:border-l lg:border-white/15">
+                <BenefitList icon={BriefcaseBusiness} title="Für Anbieter" items={providerBenefits} />
+                <BenefitList icon={Search} title="Für Suchende" items={seekerBenefits} />
+              </div>
             </div>
           </Reveal>
         </div>
       </section>
+    </div>
+  )
+}
+
+// Titel mit Pfeil; der Pfeil bleibt beim Umbruch am letzten Wort
+function TitleWithArrow({ title }) {
+  const lastSpace = title.lastIndexOf(' ')
+  const head = title.slice(0, lastSpace + 1)
+  const lastWord = title.slice(lastSpace + 1)
+  return (
+    <>
+      {head}
+      <span className="whitespace-nowrap">
+        {lastWord}
+        <ArrowUpRight
+          className="ml-1.5 inline-block h-5 w-5 align-[-0.05em] text-primary-400 transition-transform duration-300 ease-out-expo group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5"
+          aria-hidden="true"
+        />
+      </span>
+    </>
+  )
+}
+
+function BenefitList({ icon: Icon, title, items }) {
+  return (
+    <div>
+      <h3 className="flex items-center gap-2.5 text-xl mb-5">
+        <Icon className="h-5 w-5 text-accent-200" aria-hidden="true" />
+        {title}
+      </h3>
+      <ul className="space-y-3">
+        {items.map(item => (
+          <li key={item} className="flex gap-3 text-primary-50 leading-snug">
+            <Check className="h-5 w-5 shrink-0 text-accent-300" aria-hidden="true" />
+            {item}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
