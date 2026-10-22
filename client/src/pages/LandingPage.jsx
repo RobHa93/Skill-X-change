@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import {
   Wrench, PartyPopper, Search, ArrowRight, ArrowUpRight,
   Check, Handshake, ChevronRight,
-  Hammer, Leaf, Truck, Sparkles, BriefcaseBusiness, MapPin, Zap, LayoutGrid
+  Hammer, Leaf, BriefcaseBusiness, MapPin, Zap, LayoutGrid
 } from 'lucide-react'
 import Reveal from '../components/shared/Reveal'
 import ListingCard, { ListingCardSkeleton } from '../components/listings/ListingCard'
@@ -51,9 +51,7 @@ const offerings = [
 const popular = [
   { icon: Hammer, label: 'Werkzeug', href: '/listings?type=rental&category=werkzeug' },
   { icon: Leaf, label: 'Garten', href: '/listings?type=rental&category=garten' },
-  { icon: Truck, label: 'Fahrzeuge', href: '/listings?type=rental&category=fahrzeuge' },
   { icon: PartyPopper, label: 'Fest & Party', href: '/listings?type=rental&category=fest' },
-  { icon: Sparkles, label: 'Reinigung', href: '/listings?type=service&category=reinigung' },
   { icon: Zap, label: 'Elektrik', href: '/listings?type=service&category=elektrik' },
 ]
 
