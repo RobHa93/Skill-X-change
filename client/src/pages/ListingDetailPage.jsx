@@ -150,7 +150,7 @@ export default function ListingDetailPage() {
         {/* Anbieter + Kontakt */}
         <aside className="space-y-4 lg:sticky lg:top-24">
           <div className="rounded-2xl bg-white ring-1 ring-primary-100 p-5 sm:p-6">
-            <h2 className="text-sm font-medium text-gray-600 mb-4">Angeboten von</h2>
+            <h2 className="font-sans tracking-normal text-sm font-medium text-gray-600 mb-4">Angeboten von</h2>
             <div className="flex items-center gap-3">
               <div className="h-12 w-12 rounded-full bg-primary-100 text-primary-700 font-display text-lg font-semibold flex items-center justify-center shrink-0" aria-hidden="true">
                 {(isBusiness && owner.businessName ? owner.businessName : owner.displayName || '?')[0]}

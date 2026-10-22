@@ -219,7 +219,7 @@ export default function ListingsPage() {
                 type="button"
                 onClick={() => updateParam('type', o.value)}
                 aria-pressed={type === o.value}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${type === o.value ? 'bg-primary-700 text-white shadow-sm' : 'text-gray-700 hover:text-ink'}`}
+                className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${type === o.value ? 'bg-primary-700 text-white shadow-sm' : 'text-gray-700 hover:text-ink'}`}
               >
                 {o.label}
               </button>
@@ -350,7 +350,7 @@ function FilterChip({ label, onRemove }) {
       {label}
       <button
         onClick={onRemove}
-        className="rounded-full p-0.5 hover:bg-primary-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+        className="relative rounded-full p-0.5 hover:bg-primary-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 after:absolute after:-inset-2.5 after:content-['']"
         aria-label={`Filter «${label}» entfernen`}
       >
         <X className="h-3.5 w-3.5" />
