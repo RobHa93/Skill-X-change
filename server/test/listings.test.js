@@ -1,6 +1,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { db, startServer, registerUser, createAdmin } = require('../test-support/app-harness');
+const { ACTIVE_CANTON_CODES, LISTING_CANTON_CODES } = require('../src/utils/cantons');
 
 let api;
 before(async () => { api = await startServer(); });
@@ -16,7 +17,7 @@ const rental = {
   price: 15,
   priceType: 'daily',
   fulfillmentType: 'pickup',
-  availableInCantons: ['AG', 'SO'],
+  availableInCantons: ['AG', 'BL'],
   contactEmail: 'anbieter@example.ch',
 };
 
@@ -70,6 +71,14 @@ test('ungültige Inseratsdaten werden abgelehnt', async () => {
     const res = await req('POST', '/listings', { token, body: { ...rental, ...overrides } });
     assert.equal(res.status, 422, `${name} sollte abgelehnt werden (war ${res.status})`);
   }
+});
+
+test('aktiver Kanton ausserhalb der Inserate-Kantone wird beim Erstellen abgelehnt', async t => {
+  const outside = ACTIVE_CANTON_CODES.find(code => !LISTING_CANTON_CODES.includes(code));
+  if (!outside) return t.skip('Inserate sind in allen aktiven Kantonen erlaubt');
+  const { token } = await registerUser(req);
+  const res = await req('POST', '/listings', { token, body: { ...rental, availableInCantons: [LISTING_CANTON_CODES[0], outside] } });
+  assert.equal(res.status, 422);
 });
 
 test('Dienstleistung mit passenden Werten wird akzeptiert', async () => {

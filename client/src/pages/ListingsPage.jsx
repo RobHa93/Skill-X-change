@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal, X, Search } from 'lucide-react'
 import { listingService } from '../services/listing.service'
 import { LISTING_CATEGORIES, FULFILLMENT_TYPES, getCategoryLabel, getFulfillmentLabel, getErrorMessage } from '../utils/helpers'
-import { ACTIVE_CANTONS, getCantonName } from '../utils/cantons'
+import { LISTING_CANTONS, getCantonName } from '../utils/cantons'
 import ListingCard, { ListingCardSkeleton } from '../components/listings/ListingCard'
 import Alert from '../components/shared/Alert'
 import Select from '../components/ui/Select'
@@ -27,7 +27,7 @@ const SORT_OPTIONS = [
 
 const CANTON_OPTIONS = [
   { value: '', label: 'Alle Kantone' },
-  ...ACTIVE_CANTONS.map(c => ({ value: c.code, label: `${c.code} – ${c.name}` })),
+  ...LISTING_CANTONS.map(c => ({ value: c.code, label: `${c.code} – ${c.name}` })),
 ]
 
 // Fulfillment-Optionen für alle Typen kombiniert (mit Typ-Label)

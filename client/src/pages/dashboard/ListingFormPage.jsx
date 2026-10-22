@@ -4,7 +4,7 @@ import { ArrowLeft, Save } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { listingService } from '../../services/listing.service'
 import { LISTING_CATEGORIES, PRICE_TYPES, FULFILLMENT_TYPES, getErrorMessage } from '../../utils/helpers'
-import { ACTIVE_CANTONS } from '../../utils/cantons'
+import { LISTING_CANTONS } from '../../utils/cantons'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
@@ -279,10 +279,10 @@ export default function ListingFormPage() {
             <div>
               <p className="label mb-2">Verfügbar in Kanton(en)</p>
               <p className="text-xs text-gray-600 mb-3">
-                Wähle alle Kantone, in denen du dein Angebot anbietest.
+                Wähle alle Kantone, in denen du dein Angebot anbietest. Während der Beta ist skillXchange in der Nordwestschweiz verfügbar.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-                {ACTIVE_CANTONS.map(canton => {
+                {LISTING_CANTONS.map(canton => {
                   const selected = form.availableInCantons.includes(canton.code)
                   return (
                     <label

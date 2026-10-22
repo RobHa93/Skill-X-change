@@ -30,6 +30,13 @@ export const CANTONS = [
 
 export const ACTIVE_CANTONS = CANTONS.filter(c => c.enabled)
 
+// Beta Nordwestschweiz: Inserate vorerst nur in diesen Kantonen (muss mit server/src/utils/cantons.js übereinstimmen).
+// Für alle aktiven Kantone stattdessen die auskommentierte Zeile verwenden.
+const LISTING_CANTON_CODES = ['AG', 'BL', 'BS']
+// const LISTING_CANTON_CODES = ACTIVE_CANTONS.map(c => c.code)
+
+export const LISTING_CANTONS = ACTIVE_CANTONS.filter(c => LISTING_CANTON_CODES.includes(c.code))
+
 export function getCantonName(code) {
   return CANTONS.find(c => c.code === code)?.name || code
 }

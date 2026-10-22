@@ -26,3 +26,8 @@ test('aktive Kantone sind im Frontend und Server gleich', async () => {
   const client = await import(pathToFileURL(path.join(clientUtils, 'cantons.js')));
   assert.deepEqual(client.ACTIVE_CANTONS.map(c => c.code).sort(), [...serverCantons.ACTIVE_CANTON_CODES].sort());
 });
+
+test('Kantone für Inserate sind im Frontend und Server gleich', async () => {
+  const client = await import(pathToFileURL(path.join(clientUtils, 'cantons.js')));
+  assert.deepEqual(client.LISTING_CANTONS.map(c => c.code).sort(), [...serverCantons.LISTING_CANTON_CODES].sort());
+});

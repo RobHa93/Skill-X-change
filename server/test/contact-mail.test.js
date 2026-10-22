@@ -17,7 +17,7 @@ const rental = {
   price: 80,
   priceType: 'daily',
   fulfillmentType: 'pickup',
-  availableInCantons: ['LU'],
+  availableInCantons: ['BS'],
 };
 
 async function ownerWithListing(overrides = {}) {
@@ -138,7 +138,7 @@ test('Sperre eines Benutzers versteckt seine Inserate, Entsperren stellt sie wie
 
   await req('PATCH', `/admin/users/${owner.user.id}`, { token: admin.token, body: { isBlocked: true } });
   assert.equal((await req('GET', `/listings/${listing.id}`)).status, 404);
-  const search = await req('GET', '/listings?canton=LU&limit=50');
+  const search = await req('GET', '/listings?canton=BS&limit=50');
   assert.ok(!search.body.listings.some(l => l.id === listing.id));
 
   await req('PATCH', `/admin/users/${owner.user.id}`, { token: admin.token, body: { isBlocked: false } });

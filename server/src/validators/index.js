@@ -1,5 +1,5 @@
 const { body, param, query, validationResult } = require('express-validator');
-const { CANTON_CODES, ACTIVE_CANTON_CODES } = require('../utils/cantons');
+const { CANTON_CODES, ACTIVE_CANTON_CODES, LISTING_CANTON_CODES } = require('../utils/cantons');
 const {
   LISTING_TYPES, CATEGORIES, PRICE_TYPES, FULFILLMENT_TYPES, OWNER_STATUSES, ADMIN_STATUSES, MAX_PRICE,
 } = require('../utils/listing-options');
@@ -122,10 +122,10 @@ function listingFields({ partial }) {
       .isFloat({ min: 0, max: MAX_PRICE }).withMessage('Preis muss eine Zahl zwischen 0 und 1 000 000 sein.')
       .toFloat(),
     field('availableInCantons')
-      .isArray({ min: 1, max: ACTIVE_CANTON_CODES.length })
+      .isArray({ min: 1, max: LISTING_CANTON_CODES.length })
       .withMessage('Mindestens ein Kanton muss ausgewählt werden.'),
     body('availableInCantons.*')
-      .isIn(ACTIVE_CANTON_CODES)
+      .isIn(LISTING_CANTON_CODES)
       .withMessage('Ungültiger oder nicht verfügbarer Kanton.'),
     phoneField('contactPhone'),
   ];

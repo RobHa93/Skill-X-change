@@ -9,7 +9,7 @@ import Reveal from '../components/shared/Reveal'
 import ListingCard, { ListingCardSkeleton } from '../components/listings/ListingCard'
 import { listingService } from '../services/listing.service'
 import { LISTING_CATEGORIES } from '../utils/helpers'
-import { ACTIVE_CANTONS } from '../utils/cantons'
+import { LISTING_CANTONS } from '../utils/cantons'
 import HeroPerson from '../assets/img/hero-person.png'
 
 const LATEST_COUNT = 4
@@ -58,7 +58,7 @@ const popular = [
 const categoryCount = LISTING_CATEGORIES.service.length + LISTING_CATEGORIES.rental.length
 
 const stats = [
-  { value: ACTIVE_CANTONS.length, label: 'Kantone dabei' },
+  { value: LISTING_CANTONS.length, label: 'Kantone dabei' },
   { value: '0 %', label: 'Provision' },
   { value: 'Gratis', label: 'inserieren' },
 ]
