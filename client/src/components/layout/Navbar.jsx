@@ -29,13 +29,13 @@ export default function Navbar() {
     </a>
     <header className="sticky top-0 z-50 bg-paper/80 backdrop-blur-md border-b border-primary-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20">
+        <div className="flex items-center justify-between h-16 sm:h-[4.5rem]">
           {/* Logo */}
           <Link to="/" className="flex items-center shrink-0">
             <img
               src={LogoGross}
               alt="skillXchange – Startseite"
-              className="h-9 sm:h-11 lg:h-12 w-auto max-w-[62vw] object-contain"
+              className="h-8 sm:h-9 lg:h-10 w-auto max-w-[62vw] object-contain"
             />
           </Link>
 
