@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Save } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { listingService } from '../../services/listing.service'
-import { LISTING_CATEGORIES, PRICE_TYPES, FULFILLMENT_TYPES, getErrorMessage } from '../../utils/helpers'
+import { LISTING_CATEGORIES, PRICE_TYPES, FULFILLMENT_TYPES, MAX_LISTINGS_PER_USER, getErrorMessage, isAdminUser } from '../../utils/helpers'
 import { LISTING_CANTONS } from '../../utils/cantons'
 import Alert from '../../components/shared/Alert'
 import Button from '../../components/ui/Button'
@@ -46,6 +46,15 @@ export default function ListingFormPage() {
   const [images, setImages] = useState([]) // gespeicherte Bilder (Bearbeiten)
   const [pendingImages, setPendingImages] = useState([]) // vorgemerkte Bilder (Erstellen)
   const [uploadStatus, setUploadStatus] = useState('')
+  const [limitReached, setLimitReached] = useState(false)
+
+  // Obergrenze vorab anzeigen, damit niemand das Formular umsonst ausfüllt (der Server prüft sie beim Speichern)
+  useEffect(() => {
+    if (isEdit || isAdminUser(user)) return
+    listingService.getMyListings()
+      .then(({ listings }) => setLimitReached(listings.length >= MAX_LISTINGS_PER_USER))
+      .catch(() => setLimitReached(false))
+  }, [isEdit, user])
 
   useEffect(() => {
     if (!isEdit) return
@@ -176,6 +185,12 @@ export default function ListingFormPage() {
       </div>
 
       {!isEdit && <VerifyEmailNotice />}
+      {limitReached && (
+        <Alert
+          type="warning"
+          message={`Du hast bereits ${MAX_LISTINGS_PER_USER} Inserate (inaktive zählen mit). Lösche eines unter «Meine Inserate», um ein neues zu erstellen.`}
+        />
+      )}
       {location.state?.notice && <Alert type="warning" message={location.state.notice} dismissible />}
       {error && <Alert type="error" message={error} dismissible />}
       {success && <Alert type="success" message={success} dismissible />}
@@ -363,7 +378,7 @@ export default function ListingFormPage() {
               type="submit"
               loading={loading}
               className="gap-2"
-              disabled={!isEdit && user?.emailVerified === false}
+              disabled={!isEdit && (user?.emailVerified === false || limitReached)}
               title={!isEdit && user?.emailVerified === false ? 'Bitte zuerst die E-Mail-Adresse bestätigen' : undefined}
             >
               <Save className="h-4 w-4" />

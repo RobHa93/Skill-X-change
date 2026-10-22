@@ -23,6 +23,10 @@ const ADMIN_STATUSES = ['active', 'inactive', 'suspended', 'deleted'];
 
 const MAX_PRICE = 1_000_000;
 
+// Nicht gelöschte Inserate pro Benutzer (aktiv, inaktiv und gesperrt zählen); Admins sind ausgenommen.
+// Muss mit client/src/utils/helpers.js übereinstimmen.
+const MAX_LISTINGS_PER_USER = 5;
+
 // Prüft die Felder, die voneinander abhängen, auf dem vollständigen (ggf. zusammengeführten) Inserat.
 // Gibt eine Fehlermeldung zurück oder null.
 function checkListingConsistency(listing) {
@@ -50,5 +54,6 @@ module.exports = {
   OWNER_STATUSES,
   ADMIN_STATUSES,
   MAX_PRICE,
+  MAX_LISTINGS_PER_USER,
   checkListingConsistency,
 };

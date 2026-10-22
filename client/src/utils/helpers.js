@@ -11,6 +11,10 @@ const LISTING_STATUS = {
   deleted: { label: 'Gelöscht', className: 'bg-red-50 text-red-700 border border-red-200' },
 }
 
+// Nicht gelöschte Inserate pro Benutzer (inaktive und gesperrte zählen mit); Admins sind ausgenommen.
+// Muss mit server/src/utils/listing-options.js übereinstimmen.
+export const MAX_LISTINGS_PER_USER = 5
+
 export function getListingStatus(status) {
   return LISTING_STATUS[status] || LISTING_STATUS.inactive
 }

@@ -27,6 +27,11 @@ test('aktive Kantone sind im Frontend und Server gleich', async () => {
   assert.deepEqual(client.ACTIVE_CANTONS.map(c => c.code).sort(), [...serverCantons.ACTIVE_CANTON_CODES].sort());
 });
 
+test('Obergrenze für Inserate pro Benutzer ist im Frontend und Server gleich', async () => {
+  const client = await import(pathToFileURL(path.join(clientUtils, 'helpers.js')));
+  assert.equal(client.MAX_LISTINGS_PER_USER, serverOptions.MAX_LISTINGS_PER_USER);
+});
+
 test('Kantone für Inserate sind im Frontend und Server gleich', async () => {
   const client = await import(pathToFileURL(path.join(clientUtils, 'cantons.js')));
   assert.deepEqual(client.LISTING_CANTONS.map(c => c.code).sort(), [...serverCantons.LISTING_CANTON_CODES].sort());

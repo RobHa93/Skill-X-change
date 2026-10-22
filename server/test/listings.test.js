@@ -2,6 +2,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { db, startServer, registerUser, createAdmin } = require('../test-support/app-harness');
 const { ACTIVE_CANTON_CODES, LISTING_CANTON_CODES } = require('../src/utils/cantons');
+const { MAX_LISTINGS_PER_USER } = require('../src/utils/listing-options');
 
 let api;
 before(async () => { api = await startServer(); });
@@ -79,6 +80,51 @@ test('aktiver Kanton ausserhalb der Inserate-Kantone wird beim Erstellen abgeleh
   const { token } = await registerUser(req);
   const res = await req('POST', '/listings', { token, body: { ...rental, availableInCantons: [LISTING_CANTON_CODES[0], outside] } });
   assert.equal(res.status, 422);
+});
+
+// ─── Obergrenze pro Benutzer ─────────────────────────────────────────────────
+
+async function createUpToLimit(token) {
+  const created = [];
+  for (let i = 0; i < MAX_LISTINGS_PER_USER; i++) created.push(await createListing(token, { title: `Inserat ${i + 1}` }));
+  return created;
+}
+
+test('über der Obergrenze wird kein weiteres Inserat angelegt', async () => {
+  const { token } = await registerUser(req);
+  await createUpToLimit(token);
+
+  const res = await req('POST', '/listings', { token, body: rental });
+  assert.equal(res.status, 409);
+  assert.equal(res.body.code, 'LISTING_LIMIT_REACHED');
+});
+
+test('inaktive und gesperrte Inserate zählen zur Obergrenze', async () => {
+  const { token } = await registerUser(req);
+  const admin = await createAdmin(req);
+  const [first, second] = await createUpToLimit(token);
+  await req('PATCH', `/listings/${first.id}`, { token, body: { status: 'inactive' } });
+  await req('PATCH', `/admin/listings/${second.id}`, { token: admin.token, body: { status: 'suspended' } });
+
+  const res = await req('POST', '/listings', { token, body: rental });
+  assert.equal(res.status, 409);
+});
+
+test('gelöschte Inserate geben einen Platz unter der Obergrenze frei', async () => {
+  const { token } = await registerUser(req);
+  const [first] = await createUpToLimit(token);
+  await req('DELETE', `/listings/${first.id}`, { token });
+
+  const res = await req('POST', '/listings', { token, body: rental });
+  assert.equal(res.status, 201);
+});
+
+test('Admins sind von der Obergrenze ausgenommen', async () => {
+  const admin = await createAdmin(req);
+  await createUpToLimit(admin.token);
+
+  const res = await req('POST', '/listings', { token: admin.token, body: rental });
+  assert.equal(res.status, 201);
 });
 
 test('Dienstleistung mit passenden Werten wird akzeptiert', async () => {

@@ -1,6 +1,6 @@
 const { randomUUID } = require('crypto');
 const { getDb } = require('../config/firebase');
-const { checkListingConsistency } = require('../utils/listing-options');
+const { checkListingConsistency, MAX_LISTINGS_PER_USER } = require('../utils/listing-options');
 const { publicDisplayName } = require('../utils/public-user');
 const { isEmailVerified } = require('../utils/account');
 const { publicImages } = require('../utils/images');
@@ -148,6 +148,12 @@ async function getListing(req, res, next) {
   }
 }
 
+// Gelöschte Inserate zählen nicht zur Obergrenze, inaktive und gesperrte schon.
+async function countOwnListings(db, ownerId) {
+  const snap = await db.collection('listings').where('ownerId', '==', ownerId).get();
+  return snap.docs.filter(doc => doc.data().status !== 'deleted').length;
+}
+
 // ─── POST /api/listings ──────────────────────────────────────────────────────
 
 async function createListing(req, res, next) {
@@ -166,6 +172,13 @@ async function createListing(req, res, next) {
     const fields = pickOwnerFields(req.body);
     const consistencyError = checkListingConsistency(fields);
     if (consistencyError) return res.status(422).json({ error: consistencyError });
+
+    if (req.user.role !== 'admin' && await countOwnListings(db, req.user.userId) >= MAX_LISTINGS_PER_USER) {
+      return res.status(409).json({
+        error: `Du kannst höchstens ${MAX_LISTINGS_PER_USER} Inserate haben. Lösche ein bestehendes Inserat, um ein neues zu erstellen.`,
+        code: 'LISTING_LIMIT_REACHED',
+      });
+    }
 
     const listing = {
       price: null,

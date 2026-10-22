@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ListPlus, Pencil, Trash2, ExternalLink, Pause, Play, TrendingUp } from 'lucide-react'
 import { listingService } from '../../services/listing.service'
-import { formatPrice, formatDate, getListingStatus, getCategoryLabel } from '../../utils/helpers'
+import { formatPrice, formatDate, getListingStatus, getCategoryLabel, isAdminUser, MAX_LISTINGS_PER_USER } from '../../utils/helpers'
+import { useAuth } from '../../context/AuthContext'
 import { getCantonNames } from '../../utils/cantons'
 import ListingThumb from '../../components/listings/ListingThumb'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
@@ -11,6 +12,7 @@ import Button from '../../components/ui/Button'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 
 export default function MyListingsPage() {
+  const { user } = useAuth()
   const [listings, setListings] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -82,7 +84,12 @@ export default function MyListingsPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl text-ink">Meine Inserate</h1>
+        <div>
+          <h1 className="text-3xl text-ink">Meine Inserate</h1>
+          {!isAdminUser(user) && (
+            <p className="text-sm text-gray-600 mt-1 tabular-nums">{listings.length} von {MAX_LISTINGS_PER_USER} Inseraten</p>
+          )}
+        </div>
         <Link to="/dashboard/listings/new" className="btn-primary whitespace-nowrap">
           <ListPlus className="h-4 w-4" aria-hidden="true" />
           Neues Inserat
