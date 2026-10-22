@@ -22,7 +22,7 @@ export default function ListingCard({ listing }) {
   return (
     <Link
       to={`/listings/${listing.id}`}
-      className={`group flex sm:flex-col overflow-hidden rounded-xl bg-white ring-1 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${isPromoted ? 'ring-accent-300' : 'ring-primary-100 hover:ring-primary-300'}`}
+      className={`group flex sm:flex-col overflow-hidden rounded-xl bg-white ring-1 transition duration-300 ease-out-expo hover:-translate-y-0.5 hover:shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${isPromoted ? 'ring-accent-300' : 'ring-primary-100 hover:ring-primary-300'}`}
     >
       {/* Bild bzw. Platzhalter */}
       <div className="relative w-28 min-h-[7.5rem] shrink-0 sm:w-auto sm:min-h-0 sm:aspect-[4/3] bg-primary-50 overflow-hidden">
